@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APEX STUDIO — Bright Daylight 120FPS Charting</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F8FBFF;
+      --bg-surface: #FFFFFF;
+      --bg-soft: #EEF4FF;
+      --border-joy: #DCE7F7;
+      --border-strong: #C5D7F2;
+      --ink-main: #182234;
+      --ink-sub: #54657E;
+      --ink-muted: #8A9BB3;
+
+      --mint-bg: #DDF7EA;
+      --mint-ink: #0F7A4A;
+      --mint-solid: #16A364;
+
+      --coral-bg: #FFE2DF;
+      --coral-ink: #C83228;
+      --coral-solid: #EF4444;
+
+      --sky-bg: #E0F2FE;
+      --sky-ink: #0369A1;
+      --sky-solid: #0EA5E9;
+
+      --sunny-bg: #FEF0B8;
+      --sunny-ink: #9A5B00;
+      --sunny-solid: #F59E0B;
+
+      --lavender-bg: #EDE9FE;
+      --lavender-ink: #5B21B6;
+      --lavender-solid: #8B5CF6;
+    }
+
+    :root[data-theme="batman"] { --bg-canvas:#101522; --bg-surface:#1A2232; --bg-soft:#252F43; --border-joy:#39465E; --border-strong:#566783; --ink-main:#F4F6FB; --ink-sub:#B3BED1; --ink-muted:#8290A8; --mint-bg:#173C36; --mint-ink:#7EE0BB; --mint-solid:#19A985; --coral-bg:#4B2932; --coral-ink:#FF9BA5; --coral-solid:#EF5367; --sky-bg:#1C3449; --sky-ink:#80CFFF; --sky-solid:#2499D2; --sunny-bg:#44391B; --sunny-ink:#FFD66B; --sunny-solid:#E6A81E; --lavender-bg:#30294A; --lavender-ink:#C5B4FF; --lavender-solid:#8B72E8; }
+    :root[data-theme="kitty"] { --bg-canvas:#FFF6FA; --bg-surface:#FFFFFF; --bg-soft:#FFF0F6; --border-joy:#F4CFE0; --border-strong:#E9AFCB; --ink-main:#472B3B; --ink-sub:#805A70; --ink-muted:#B18CA2; --mint-bg:#E2F8EB; --mint-ink:#26724B; --mint-solid:#38A96B; --coral-bg:#FFE4EC; --coral-ink:#B93360; --coral-solid:#E85079; --sky-bg:#E6F5FF; --sky-ink:#286B91; --sky-solid:#55A9D1; --sunny-bg:#FFF2CC; --sunny-ink:#8A5A00; --sunny-solid:#F1B83D; --lavender-bg:#F4E9FF; --lavender-ink:#70479A; --lavender-solid:#AA79D5; }
+    :root[data-theme="naga"] { --bg-canvas:#F1FBF8; --bg-surface:#FFFFFF; --bg-soft:#E5F5F0; --border-joy:#C5E5D9; --border-strong:#A6D2C2; --ink-main:#153A34; --ink-sub:#47756B; --ink-muted:#82A69C; --mint-bg:#D7F4E7; --mint-ink:#126345; --mint-solid:#168A62; --coral-bg:#FFE5DF; --coral-ink:#B64A35; --coral-solid:#D85C42; --sky-bg:#DDF3F5; --sky-ink:#176D78; --sky-solid:#168A9A; --sunny-bg:#FFF0C2; --sunny-ink:#805900; --sunny-solid:#C99518; --lavender-bg:#E7E9F9; --lavender-ink:#474E90; --lavender-solid:#747BC0; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--ink-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .joy-btn {
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.16s ease, box-shadow 0.18s ease, border-color 0.16s ease;
+      box-shadow: 0 2px 0 rgba(24, 34, 52, 0.05);
+    }
+    .joy-btn:hover {
+      transform: translateY(-1px) scale(1.02);
+    }
+    .joy-btn:active {
+      transform: scale(0.92) translateY(1px);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.95); }
+      70% { opacity: 1; transform: translateY(-2px) scale(1.015); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pop-card {
+      animation: popIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-joy);
+      box-shadow: 0 14px 32px -8px rgba(14, 165, 233, 0.16), 0 4px 12px -2px rgba(24, 34, 52, 0.06);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .dock-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+    }
+
+    input[type="number"], input[type="text"], input[type="email"], input[type="password"], textarea, select {
+      user-select: text;
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP HEADER                                                         -->
+  <!-- ===================================================================== -->
+  <header id="topBar" class="w-full shrink-0 px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 z-20" style="background: var(--bg-surface); border-bottom: 2px solid var(--border-joy);">
+    <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+      <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full shrink-0" style="background: var(--sky-bg); color: var(--sky-ink); border: 1.5px solid #BAE6FD;">
+        <span class="font-display font-bold text-xs tracking-wide">APEX</span>
+        <span id="saveStatusDot" title="สถานะการบันทึก" class="w-2 h-2 rounded-full" style="background: var(--mint-solid);"></span>
+      </div>
+
+      <!-- Market Pairs -->
+      <div class="flex items-center gap-1 p-0.5 rounded-2xl shrink-0" style="background: var(--bg-soft); border: 1.5px solid var(--border-joy);">
+        <button data-symbol="BTCUSD" class="sym-btn joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer" style="background: var(--mint-solid); color: #FFFFFF;">
+          <span class="w-2 h-2 rounded-full bg-white"></span>BTCUSD
+        </button>
+        <button data-symbol="XAUUSD" class="sym-btn joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer" style="background: transparent; color: var(--ink-sub);">
+          <span class="w-2 h-2 rounded-full" style="background: var(--sunny-solid);"></span>XAUUSD
+        </button>
+        <button data-symbol="US100" class="sym-btn joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer" style="background: transparent; color: var(--ink-sub);">
+          <span class="w-2 h-2 rounded-full" style="background: var(--lavender-solid);"></span>US100
+        </button>
+      </div>
+
+      <!-- Timeframes -->
+      <div class="flex items-center gap-0.5 shrink-0">
+        <button data-tf="1m" class="tf-btn joy-btn px-2 py-1 rounded-xl text-[11px] font-mono-num font-bold cursor-pointer" style="color: var(--ink-sub);">1m</button>
+        <button data-tf="5m" class="tf-btn joy-btn px-2 py-1 rounded-xl text-[11px] font-mono-num font-bold cursor-pointer" style="color: var(--ink-sub);">5m</button>
+        <button data-tf="15m" class="tf-btn joy-btn px-2 py-1 rounded-xl text-[11px] font-mono-num font-extrabold cursor-pointer" style="background: var(--sunny-bg); color: var(--sunny-ink); border: 1.5px solid #FCD34D;">15m</button>
+        <button data-tf="1h" class="tf-btn joy-btn px-2 py-1 rounded-xl text-[11px] font-mono-num font-bold cursor-pointer" style="color: var(--ink-sub);">1h</button>
+        <button data-tf="4h" class="tf-btn joy-btn px-2 py-1 rounded-xl text-[11px] font-mono-num font-bold cursor-pointer" style="color: var(--ink-sub);">4h</button>
+        <button data-tf="1d" class="tf-btn joy-btn px-2 py-1 rounded-xl text-[11px] font-mono-num font-bold cursor-pointer" style="color: var(--ink-sub);">1D</button>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <button id="btnOrthoLock" title="ล็อกเส้นตรง 0° / 45° / 90° (หรือกด Shift)" class="joy-btn px-2.5 py-1 rounded-xl text-[11px] font-mono-num font-extrabold flex items-center gap-1 cursor-pointer" style="background: var(--sky-bg); color: var(--sky-ink); border: 1.5px solid #7DD3FC;">
+        <span>📐</span>
+        <span class="hidden sm:inline">เส้นตรง</span>
+      </button>
+
+      <button id="btnFlatLine" title="ทำให้เส้นที่เลือกตรงแนวนอน 0° ทันที" class="joy-btn px-2 py-1 rounded-xl text-[11px] font-mono-num font-extrabold flex items-center gap-1 cursor-pointer" style="background: var(--mint-bg); color: var(--mint-ink); border: 1.5px solid #86EFAC;">
+        <span>— 0°</span>
+      </button>
+
+      <button id="btnMagnet" title="ดูดปลายเส้นเข้ากับไส้/เนื้อเทียน" class="joy-btn px-2 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 cursor-pointer" style="background: var(--bg-soft); color: var(--ink-sub); border: 1.5px solid var(--border-joy);">
+        <span>🧲</span>
+        <span class="hidden md:inline">Magnet</span>
+      </button>
+
+      <button id="btnFreePan" title="เลื่อนอิสระ 2 แกน ซ้าย-ขวา-ขึ้น-ลง" aria-pressed="true" class="joy-btn px-2 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 cursor-pointer" style="background: var(--lavender-bg); color: var(--lavender-ink); border: 1.5px solid #C4B5FD;">
+        <span>✥</span>
+        <span class="hidden lg:inline">Free Pan</span>
+      </button>
+      <label class="flex items-center gap-1 px-2 py-1 rounded-xl text-[10px] font-bold shrink-0" style="background:var(--bg-soft);border:1.5px solid var(--border-joy);color:var(--ink-sub)" title="เปลี่ยนธีมสีกราฟ">
+        <span>🎨</span><span class="hidden md:inline">ธีม</span>
+        <select id="themePicker" aria-label="เลือกธีม" class="max-w-[92px] bg-transparent outline-none cursor-pointer" style="color:var(--ink-main);font-size:10px">
+          <option value="daylight">Daylight</option><option value="batman">Batman</option><option value="kitty">Kitty</option><option value="naga">พญานาค</option>
+        </select>
+      </label>
+
+      <button id="btnReplay" title="ย้อนเวลาแท่งเทียน Bar Replay" class="joy-btn px-2 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 cursor-pointer" style="background: var(--sunny-bg); color: var(--sunny-ink); border: 1.5px solid #FCD34D;">
+        <span>⏪</span>
+        <span class="hidden md:inline">Replay</span>
+      </button>
+
+      <button id="btnLayers" title="เปิด/ปิดเลเยอร์และตัวชี้วัด" class="joy-btn px-2 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 cursor-pointer" style="background: var(--bg-soft); color: var(--ink-main); border: 1.5px solid var(--border-joy);">
+        <span>✨</span>
+        <span class="hidden sm:inline">Layers</span>
+      </button>
+
+      <button id="btnAlerts" title="ตั้งแจ้งเตือนราคา" class="joy-btn px-2 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 relative cursor-pointer" style="background: var(--bg-soft); color: var(--ink-main); border: 1.5px solid var(--border-joy);">
+        <span>🔔</span>
+        <span id="alertBadge" class="hidden px-1.5 rounded-full text-[9px] font-mono-num font-bold text-white" style="background: var(--coral-solid);">0</span>
+      </button>
+
+      <!-- Account / Cloud Sync Button -->
+      <button id="btnSyncBackup" title="เข้าสู่ระบบอีเมล ซิงค์ข้ามอุปกรณ์ & สำรองข้อมูล" class="joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer" style="background: var(--sky-solid); color: #FFFFFF; border: 1.5px solid #0284C7;">
+        <span id="headerAuthDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+        <span id="headerAuthLabel" class="max-w-[110px] truncate">เข้าสู่ระบบ</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-BAR: FEED TAG, OFFSET & OHLC READOUT                              -->
+  <!-- ===================================================================== -->
+  <div id="subBar" class="w-full shrink-0 px-2.5 sm:px-4 py-1 flex items-center justify-between gap-2 text-[11px] overflow-x-auto no-scrollbar z-10" style="background: #F2F7FF; border-bottom: 1.5px solid var(--border-joy);">
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="feedTag" class="px-2.5 py-0.5 rounded-full font-mono-num font-bold text-[10px]" style="background: var(--mint-bg); color: var(--mint-ink);">
+        BINANCE REAL TAKER FLOW
+      </span>
+      <button id="btnCalibrate" class="joy-btn px-2 py-0.5 rounded-full font-mono-num font-bold text-[10px] cursor-pointer" style="background: var(--bg-surface); color: var(--ink-main); border: 1.5px solid var(--border-joy);">
+        ↻ Sync Price
+      </button>
+      <div id="offsetBox" class="hidden items-center gap-1">
+        <span class="text-[10px] font-bold" style="color: var(--ink-sub);">OFFSET</span>
+        <input id="offsetInput" type="number" step="0.01" value="0" class="w-16 px-1.5 py-0.5 rounded-lg text-[10px] font-mono-num font-bold outline-none" style="background: var(--bg-surface); color: var(--ink-main); border: 1.5px solid var(--border-joy);" />
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5 font-mono-num text-[11px] shrink-0">
+      <span><span style="color: var(--ink-muted);">O</span> <strong id="valO">--</strong></span>
+      <span><span style="color: var(--ink-muted);">H</span> <strong id="valH">--</strong></span>
+      <span><span style="color: var(--ink-muted);">L</span> <strong id="valL">--</strong></span>
+      <span><span style="color: var(--ink-muted);">C</span> <strong id="valC">--</strong></span>
+      <span id="valDeltaWrap"><span style="color: var(--ink-muted);">Δ</span> <strong id="valDelta">--</strong></span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- REPLAY BAR                                                            -->
+  <!-- ===================================================================== -->
+  <div id="replayBar" class="hidden w-full shrink-0 px-3 py-1.5 flex items-center justify-between gap-2 z-20" style="background: var(--sunny-bg); color: var(--sunny-ink); border-bottom: 1.5px solid #FCD34D;">
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <span class="font-display font-bold text-xs px-2 py-0.5 rounded-full bg-amber-500 text-white">REPLAY</span>
+      <button id="repCutBtn" class="joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-white cursor-pointer">✂ จุดตัดแท่ง</button>
+      <button id="repPrevBtn" class="joy-btn px-2.5 py-1 rounded-xl text-[11px] font-mono-num font-extrabold bg-white cursor-pointer">◀ 1 แท่ง</button>
+      <button id="repPlayBtn" class="joy-btn px-3 py-1 rounded-xl text-[11px] font-bold bg-amber-600 text-white cursor-pointer">▶ เล่น</button>
+      <button id="repNextBtn" class="joy-btn px-2.5 py-1 rounded-xl text-[11px] font-mono-num font-extrabold bg-white cursor-pointer">1 แท่ง ▶</button>
+      <select id="repSpeed" class="px-2 py-1 rounded-xl text-[11px] font-mono-num font-bold bg-white outline-none">
+        <option value="700">1x</option>
+        <option value="350">2x</option>
+        <option value="150">5x</option>
+        <option value="65">10x</option>
+      </select>
+    </div>
+    <button id="repExitBtn" class="joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-900 text-white cursor-pointer">ออก</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN 120FPS CHART CANVAS                                              -->
+  <!-- ===================================================================== -->
+  <main id="chartWrap" class="relative flex-1 w-full h-full overflow-hidden">
+    <canvas id="chartCanvas" class="block w-full h-full"></canvas>
+
+    <!-- Live Ortho Angle Lock Badge -->
+    <div id="angleBadge" class="hidden pointer-events-none absolute z-30 px-3 py-1 rounded-full text-[11px] font-mono-num font-extrabold shadow-md" style="background: var(--sky-solid); color: #FFFFFF;">
+      0.0° STRAIGHT
+    </div>
+
+    <!-- Inline Text Editor for Text Tool -->
+    <div id="textEditBox" class="hidden absolute z-30 flex items-center gap-1.5 p-1.5 rounded-2xl pop-card">
+      <input id="textEditInput" type="text" placeholder="พิมพ์ข้อความบนกราฟ..." class="px-2.5 py-1 rounded-xl text-xs outline-none w-44" style="background: var(--bg-soft); border: 1.5px solid var(--border-joy);" />
+      <button id="textEditSave" class="joy-btn px-2.5 py-1 rounded-xl text-xs font-bold text-white cursor-pointer" style="background: var(--mint-solid);">ตกลง</button>
+    </div>
+
+    <!-- Live Clock Pill -->
+    <div id="clockBadge" class="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full text-[11px] font-mono-num font-bold flex items-center gap-1.5" style="background: var(--bg-surface); color: var(--ink-main); border: 1.5px solid var(--border-joy); box-shadow: 0 4px 12px rgba(14,165,233,0.12);">
+      <span class="w-2 h-2 rounded-full" style="background: var(--mint-solid);"></span>
+      <span id="clockText">--:--:--</span>
+    </div>
+
+    <!-- Candle Inspector -->
+    <div id="candleCard" class="hidden absolute top-3 left-3 z-30 w-64 rounded-3xl p-4 pop-card text-xs">
+      <div class="flex items-center justify-between pb-2 mb-2.5" style="border-bottom: 1.5px solid var(--border-joy);">
+        <span class="font-display font-bold text-sm" style="color: var(--sky-ink);">รายละเอียดแท่งเทียน</span>
+        <button id="closeCandleCard" class="joy-btn w-6 h-6 rounded-full font-bold flex items-center justify-center cursor-pointer" style="background: var(--coral-bg); color: var(--coral-ink);">✕</button>
+      </div>
+      <div id="candleCardBody" class="space-y-1.5 font-mono-num text-[11px]"></div>
+    </div>
+
+    <!-- Toast Banner -->
+    <div id="toastMsg" class="hidden pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full text-xs font-bold shadow-lg" style="background: var(--sky-solid); color: #FFFFFF;"></div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM DRAWING DOCK                                                   -->
+  <!-- ===================================================================== -->
+  <footer id="bottomDock" class="w-full shrink-0 px-2.5 py-1.5 flex items-center justify-between gap-2 z-20" style="background: var(--bg-surface); border-top: 2px solid var(--border-joy);">
+    <div class="flex items-center gap-1.5 dock-scroll no-scrollbar py-0.5">
+      <button data-tool="cursor" title="เลือก / เลื่อนกราฟ" class="tool-pill joy-btn shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold cursor-pointer" style="background: var(--sky-solid); color: #FFFFFF;">✚</button>
+
+      <button data-tool="trendline" title="เส้นเทรนด์ไลน์ (มีตัวช่วยล็อกเส้นตรง 0°/45°/90°)" class="tool-pill joy-btn shrink-0 px-2.5 h-9 rounded-2xl flex items-center gap-1 text-xs font-bold cursor-pointer" style="background: var(--sky-bg); color: var(--sky-ink); border: 1.5px solid #BAE6FD;">
+        <span>╱</span><span>เส้น</span>
+      </button>
+
+      <button data-tool="hline" title="เส้นแนวนอนตรงเป๊ะ 0°" class="tool-pill joy-btn shrink-0 px-2.5 h-9 rounded-2xl flex items-center gap-1 text-xs font-bold cursor-pointer" style="background: var(--mint-bg); color: var(--mint-ink); border: 1.5px solid #A7F3D0;">
+        <span>—</span><span>นอน</span>
+      </button>
+
+      <button data-tool="vline" title="เส้นแนวตั้งตรงเป๊ะ 90°" class="tool-pill joy-btn shrink-0 px-2.5 h-9 rounded-2xl flex items-center gap-1 text-xs font-bold cursor-pointer" style="background: var(--lavender-bg); color: var(--lavender-ink); border: 1.5px solid #DDD6FE;">
+        <span>│</span><span>ตั้ง</span>
+      </button>
+
+      <button data-tool="rect" title="กล่องโซนราคา" class="tool-pill joy-btn shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center text-xs font-bold cursor-pointer" style="background: var(--sunny-bg); color: var(--sunny-ink); border: 1.5px solid #FDE68A;">▢</button>
+
+      <button data-tool="fib" title="ฟิโบนัชชี" class="tool-pill joy-btn shrink-0 px-2 h-9 rounded-2xl flex items-center justify-center text-[11px] font-mono-num font-extrabold cursor-pointer" style="background: var(--bg-soft); color: var(--ink-main); border: 1.5px solid var(--border-joy);">FIB</button>
+
+      <button data-tool="long" title="กล่อง Long (ไล่สีตามระยะกำไร/ขาดทุนจริง)" class="tool-pill joy-btn shrink-0 px-2.5 h-9 rounded-2xl flex items-center gap-1 text-xs font-extrabold cursor-pointer" style="background: var(--mint-bg); color: var(--mint-ink); border: 1.5px solid #86EFAC;">
+        <span>▲</span><span>LONG</span>
+      </button>
+
+      <button data-tool="short" title="กล่อง Short (ไล่สีตามระยะกำไร/ขาดทุนจริง)" class="tool-pill joy-btn shrink-0 px-2.5 h-9 rounded-2xl flex items-center gap-1 text-xs font-extrabold cursor-pointer" style="background: var(--coral-bg); color: var(--coral-ink); border: 1.5px solid #FCA5A5;">
+        <span>▼</span><span>SHORT</span>
+      </button>
+
+      <button data-tool="ruler" title="ไม้บรรทัดวัดระยะราคา" class="tool-pill joy-btn shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center text-sm cursor-pointer" style="background: var(--bg-soft); color: var(--ink-main); border: 1.5px solid var(--border-joy);">📏</button>
+
+      <button data-tool="text" title="ป้ายข้อความ (แตะเพื่อพิมพ์ข้อความ)" class="tool-pill joy-btn shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center text-xs font-extrabold cursor-pointer" style="background: var(--bg-soft); color: var(--ink-main); border: 1.5px solid var(--border-joy);">T</button>
+
+      <!-- Quick Color Dots -->
+      <div class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-2xl shrink-0" style="background: var(--bg-soft); border: 1.5px solid var(--border-joy);">
+        <button data-col="#0EA5E9" class="col-dot joy-btn w-4 h-4 rounded-full cursor-pointer" style="background:#0EA5E9;"></button>
+        <button data-col="#16A364" class="col-dot joy-btn w-4 h-4 rounded-full cursor-pointer" style="background:#16A364;"></button>
+        <button data-col="#EF4444" class="col-dot joy-btn w-4 h-4 rounded-full cursor-pointer" style="background:#EF4444;"></button>
+        <button data-col="#F59E0B" class="col-dot joy-btn w-4 h-4 rounded-full cursor-pointer" style="background:#F59E0B;"></button>
+        <button data-col="#8B5CF6" class="col-dot joy-btn w-4 h-4 rounded-full cursor-pointer" style="background:#8B5CF6;"></button>
+        <button data-col="#182234" class="col-dot joy-btn w-4 h-4 rounded-full cursor-pointer" style="background:#182234;"></button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1 shrink-0">
+      <button id="undoBtn" title="ย้อนกลับเส้นล่าสุด" class="joy-btn w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold cursor-pointer" style="background: var(--sunny-bg); color: var(--sunny-ink); border: 1.5px solid #FCD34D;">↩</button>
+      <button id="delSelectedBtn" title="ลบเส้นที่เลือก" class="joy-btn w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold cursor-pointer" style="background: var(--coral-bg); color: var(--coral-ink); border: 1.5px solid #FCA5A5;">🗑</button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- POPOVER DRAWERS                                                       -->
+  <!-- ===================================================================== -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-sky-950/20 backdrop-blur-[1px]"></div>
+
+  <!-- Layers Drawer -->
+  <div id="layersDrawer" class="hidden fixed top-14 right-3 z-50 w-72 rounded-3xl p-4 pop-card text-xs">
+    <div class="flex items-center justify-between pb-2.5 mb-3" style="border-bottom: 1.5px solid var(--border-joy);">
+      <span class="font-display font-bold text-sm" style="color: var(--sky-ink);">เลเยอร์กราฟ (LAYERS)</span>
+      <button class="close-drawer joy-btn w-6 h-6 rounded-full font-bold cursor-pointer" style="background: var(--bg-soft);">✕</button>
+    </div>
+    <div class="space-y-2.5 font-medium">
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>BUY / SELL Taker Flow (BTCUSD)</span>
+        <input id="optFootprint" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>เส้นแบ่งรอบตลาด (Asia / LDN / NY)</span>
+        <input id="optSessions" type="checkbox" checked class="w-4 h-4 accent-sky-600" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>ระดับสูงสุด/ต่ำสุดรายวัน (DH / DL)</span>
+        <input id="optLevels" type="checkbox" checked class="w-4 h-4 accent-sky-600" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>ช่องว่างราคา (Fair Value Gaps)</span>
+        <input id="optFvg" type="checkbox" checked class="w-4 h-4 accent-amber-500" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>เส้น EMA 21 & EMA 50</span>
+        <input id="optEma" type="checkbox" class="w-4 h-4 accent-violet-600" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>ป้ายแพทเทิร์นแท่งเทียน</span>
+        <input id="optPatterns" type="checkbox" class="w-4 h-4 accent-rose-500" />
+      </label>
+    </div>
+  </div>
+
+  <!-- Alerts Drawer -->
+  <div id="alertsDrawer" class="hidden fixed top-14 right-3 z-50 w-80 rounded-3xl p-4 pop-card text-xs">
+    <div class="flex items-center justify-between pb-2.5 mb-3" style="border-bottom: 1.5px solid var(--border-joy);">
+      <span class="font-display font-bold text-sm" style="color: var(--coral-ink);">แจ้งเตือนราคา (ALERTS)</span>
+      <button class="close-drawer joy-btn w-6 h-6 rounded-full font-bold cursor-pointer" style="background: var(--bg-soft);">✕</button>
+    </div>
+    <div class="flex gap-1.5 mb-3">
+      <input id="alertPriceInput" type="number" step="any" placeholder="ระบุระดับราคา..." class="flex-1 px-3 py-1.5 rounded-2xl outline-none text-xs" style="background: var(--bg-soft); border: 1.5px solid var(--border-joy);" />
+      <button id="addAlertBtn" class="joy-btn px-3 py-1.5 rounded-2xl font-bold text-white cursor-pointer" style="background: var(--mint-solid);">เพิ่ม</button>
+    </div>
+    <div id="alertsListBox" class="max-h-40 overflow-y-auto space-y-1.5 mb-2"></div>
+    <div id="alertsLogBox" class="max-h-24 overflow-y-auto space-y-1 text-[10px] font-mono-num" style="color: var(--ink-sub);"></div>
+  </div>
+
+  <!-- Real Email Login, Cross-Device Cloud Sync & Backup Drawer -->
+  <div id="syncDrawer" class="hidden fixed top-14 right-3 z-50 w-[340px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-80px)] overflow-y-auto rounded-3xl p-4 pop-card text-xs">
+    <div class="flex items-center justify-between pb-2.5 mb-3" style="border-bottom: 1.5px solid var(--border-joy);">
+      <span class="font-display font-bold text-sm" style="color: var(--sky-ink);">บัญชีอีเมล & ซิงค์ข้ามอุปกรณ์</span>
+      <button class="close-drawer joy-btn w-6 h-6 rounded-full font-bold cursor-pointer" style="background: var(--bg-soft);">✕</button>
+    </div>
+
+    <!-- Drawer Tabs -->
+    <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl mb-3" style="background: var(--bg-soft); border: 1.5px solid var(--border-joy);">
+      <button data-synctab="auth" class="sync-tab joy-btn py-1.5 rounded-xl font-bold text-[11px] cursor-pointer" style="background: var(--sky-solid); color: #FFFFFF;">บัญชีอีเมล</button>
+      <button data-synctab="cloud" class="sync-tab joy-btn py-1.5 rounded-xl font-bold text-[11px] cursor-pointer" style="color: var(--ink-sub);">ตั้งค่า Cloud</button>
+      <button data-synctab="backup" class="sync-tab joy-btn py-1.5 rounded-xl font-bold text-[11px] cursor-pointer" style="color: var(--ink-sub);">สำรองข้อมูล</button>
+    </div>
+
+    <!-- TAB 1: EMAIL LOGIN / REGISTER / LOGGED-IN STATE -->
+    <div id="syncPanelAuth" class="space-y-3">
+      <!-- Status Banner -->
+      <div id="cloudModeBanner" class="p-2.5 rounded-2xl space-y-1" style="background: var(--sunny-bg); color: var(--sunny-ink);">
+        <div class="font-bold flex items-center justify-between">
+          <span id="cloudModeTitle">โหมดบันทึกในเครื่อง (Local)</span>
+          <span id="cloudModeBadge" class="font-mono-num text-[10px] px-1.5 py-0.5 rounded-md bg-white/70">LOCAL</span>
+        </div>
+        <div id="lastSavedText" class="text-[10px] font-mono-num">บันทึกอัตโนมัติทุกการแก้ไข</div>
+      </div>
+
+      <!-- Logged Out Form -->
+      <div id="authFormBox" class="space-y-2.5">
+        <div class="flex gap-1.5">
+          <button id="modeSignInBtn" class="flex-1 py-1.5 rounded-xl font-bold text-[11px] cursor-pointer" style="background: var(--sky-bg); color: var(--sky-ink); border: 1.5px solid #7DD3FC;">เข้าสู่ระบบ</button>
+          <button id="modeSignUpBtn" class="flex-1 py-1.5 rounded-xl font-bold text-[11px] cursor-pointer" style="background: var(--bg-soft); color: var(--ink-sub); border: 1.5px solid var(--border-joy);">สมัครสมาชิกใหม่</button>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold mb-1" style="color: var(--ink-sub);">อีเมล (Email)</label>
+          <input id="authEmailInput" type="email" placeholder="trader@example.com" class="w-full px-3 py-2 rounded-xl outline-none text-xs" style="background: var(--bg-soft); border: 1.5px solid var(--border-joy);" />
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold mb-1" style="color: var(--ink-sub);">รหัสผ่าน (Password)</label>
+          <input id="authPasswordInput" type="password" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full px-3 py-2 rounded-xl outline-none text-xs" style="background: var(--bg-soft); border: 1.5px solid var(--border-joy);" />
+        </div>
+
+        <div id="authErrorMsg" class="hidden p-2 rounded-xl text-[11px] font-medium" style="background: var(--coral-bg); color: var(--coral-ink);"></div>
+
+        <button id="authSubmitBtn" class="joy-btn w-full py-2.5 rounded-2xl font-bold text-white cursor-pointer" style="background: var(--mint-solid);">
+          เข้าสู่ระบบด้วยอีเมล
+        </button>
+
+        <div class="flex items-center justify-between pt-1">
+          <button id="authResetBtn" class="text-[10px] font-bold underline cursor-pointer" style="color: var(--sky-ink);">ลืมรหัสผ่าน?</button>
+          <button id="goCloudSetupBtn" class="text-[10px] font-bold underline cursor-pointer" style="color: var(--lavender-ink);">ตั้งค่าซิงค์ข้ามอุปกรณ์ →</button>
+        </div>
+      </div>
+
+      <!-- Logged In Profile View -->
+      <div id="authProfileBox" class="hidden space-y-2.5">
+        <div class="p-3 rounded-2xl space-y-1.5" style="background: var(--bg-soft); border: 1.5px solid var(--border-joy);">
+          <div class="text-[10px] font-bold uppercase" style="color: var(--ink-muted);">เข้าสู่ระบบแล้ว</div>
+          <div id="loggedEmailText" class="font-mono-num font-bold text-xs break-all" style="color: var(--ink-main);">--</div>
+          <div id="loggedSyncDetail" class="text-[10px] font-mono-num" style="color: var(--mint-ink);">พร้อมซิงค์ข้อมูลอัตโนมัติ</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="forceSyncNowBtn" class="joy-btn py-2 rounded-2xl font-bold text-white cursor-pointer" style="background: var(--sky-solid);">↻ ซิงค์เดี๋ยวนี้</button>
+          <button id="authLogoutBtn" class="joy-btn py-2 rounded-2xl font-bold cursor-pointer" style="background: var(--coral-bg); color: var(--coral-ink);">ออกจากระบบ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CLOUD SYNC STATUS -->
+    <div id="syncPanelCloud" class="hidden space-y-2.5">
+      <div class="p-3 rounded-2xl text-[11px] leading-relaxed" style="background:var(--mint-bg);color:var(--mint-ink)">
+        <strong>Supabase Cloud พร้อมใช้งาน</strong><br/>
+        บัญชีอีเมลและข้อมูลกราฟจะซิงค์ข้ามอุปกรณ์แบบเรียลไทม์ ข้อมูลแต่ละบัญชีถูกจำกัดด้วย Row Level Security
+      </div>
+      <div id="cloudSetupMsg" class="p-2 rounded-xl text-[11px] font-medium" style="background:var(--sky-bg);color:var(--sky-ink)">สมัครหรือเข้าสู่ระบบด้วยอีเมลเดียวกันบนทุกอุปกรณ์</div>
+    </div>
+
+    <!-- TAB 3: BACKUP & CROSS-DEVICE SYNC CODE -->
+    <div id="syncPanelBackup" class="hidden space-y-2.5">
+      <div class="p-2.5 rounded-2xl space-y-1.5" style="background: var(--lavender-bg); color: var(--lavender-ink);">
+        <div class="font-bold text-[11px]">รหัสย้ายข้อมูลข้ามอุปกรณ์ (Sync Code)</div>
+        <div class="text-[10px]">ใช้ก๊อปปี้เส้นวาด/แจ้งเตือนทั้งหมดไปวางอีกเครื่องได้ทันทีโดยไม่ต้องต่อ Cloud</div>
+        <div class="flex gap-1.5">
+          <button id="copySyncCodeBtn" class="joy-btn flex-1 py-1.5 rounded-xl font-bold bg-white cursor-pointer text-[11px]">📋 คัดลอกรหัส</button>
+          <button id="pasteSyncCodeBtn" class="joy-btn flex-1 py-1.5 rounded-xl font-bold text-white cursor-pointer text-[11px]" style="background: var(--lavender-solid);">📥 นำเข้ารหัส</button>
+        </div>
+        <textarea id="syncCodeBox" rows="2" placeholder="วาง Sync Code ที่นี่เพื่อโหลดข้อมูล..." class="w-full p-2 rounded-xl outline-none text-[10px] bg-white/90 text-slate-800"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 pt-1" style="border-top: 1.5px solid var(--border-joy);">
+        <button id="exportJsonBtn" class="joy-btn py-2 rounded-2xl font-bold cursor-pointer" style="background: var(--sky-bg); color: var(--sky-ink);">⬇ ส่งออก .JSON</button>
+        <label class="joy-btn py-2 rounded-2xl font-bold text-center cursor-pointer" style="background: var(--mint-bg); color: var(--mint-ink);">
+          ⬆ นำเข้า .JSON
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="shotPngBtn" class="joy-btn py-2 rounded-2xl font-bold cursor-pointer" style="background: var(--sunny-bg); color: var(--sunny-ink);">📷 เซฟภาพ PNG</button>
+        <button id="wipeSymbolBtn" class="joy-btn py-2 rounded-2xl font-bold cursor-pointer" style="background: var(--coral-bg); color: var(--coral-ink);">ล้างเส้นคู่นี้</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CORE ENGINE: CHART CANVAS, LIVE FEEDS, SUPABASE EMAIL AUTH & CLOUD SYNC  -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+    const supabase = createClient(
+      "https://cveqtpuuzgzkyychjhhj.supabase.co",
+      "sb_publishable_cIfr0Ru3G-Xbn3x_GQWJPA_DfxFTHLj"
+    );
+
+    const TF_SEC = { "1m": 60, "5m": 300, "15m": 900, "1h": 3600, "4h": 14400, "1d": 86400 };
+    const STORAGE_KEY = "APEX_STUDIO_REAL_WORKSPACE_V4";
+    const LOCAL_SESSION_KEY = "APEX_STUDIO_LOCAL_SESSION_V1";
+    const IDB_DB = "ApexStudioRealDB";
+    const IDB_STORE = "workspace_store";
+
+    function genId() {
+      try {
+        if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+          return crypto.randomUUID();
+        }
+      } catch (_) {}
+      return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 9);
+    }
+
+    async function hashPass(str) {
+      try {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      } catch (_) {
+        let h = 0;
+        for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+        return String(h);
+      }
+    }
+
+    function lsGet(key) {
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+    function lsSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+    function lsRemove(key) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+
+    // ---------------------------------------------------------------------
+    // 1. REAL PERSISTENCE + FIREBASE EMAIL AUTH & CROSS-DEVICE SYNC
+    // ---------------------------------------------------------------------
+    let cloudUser = null;
+    let cloudUnsubscribe = null;
+    let authSubscription = null;
+    let isApplyingRemote = false;
+
+    const state = {
+      profileEmail: "",
+      authMode: "local", // 'cloud' | 'local'
+      symbol: "BTCUSD",
+      timeframe: "15m",
+      candles: [],
+      barSpacing: 14,
+      rightOffsetBars: 8,
+      priceZoom: 1.0,
+      pricePanOffset: 0,
+      freePan2D: true,
+      theme: "daylight",
+      magnet: false,
+      orthoLock: false,
+      shiftDown: false,
+      activeTool: "cursor",
+      activeColor: "#0EA5E9",
+      activeWidth: 2.2,
+      selectedId: null,
+      dragHandle: null,
+      dragStartPt: null,
+      dragOrigObj: null,
+      draftObj: null,
+      hoverPt: null,
+      hoveredIdx: -1,
+      snapLabel: null,
+      snapPos: null,
+      drawingsBySymbol: { BTCUSD: [], XAUUSD: [], US100: [] },
+      alertsBySymbol: { BTCUSD: [], XAUUSD: [], US100: [] },
+      alertHistory: [],
+      offsets: { BTCUSD: 0, XAUUSD: 0, US100: 0 },
+      marketClosed: false,
+      layers: {
+        footprint: true,
+        sessions: true,
+        levels: true,
+        fvg: true,
+        ema: false,
+        patterns: false
+      },
+      replay: {
+        active: false,
+        cutting: false,
+        cutIdx: null,
+        timer: null
+      },
+      lastSavedAt: 0
+    };
+
+    async function initCloudFromSavedConfig() {
+      state.authMode = "cloud";
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      cloudUser = data.session?.user || null;
+      if (authSubscription) authSubscription.unsubscribe();
+      const result = supabase.auth.onAuthStateChange((event, session) => {
+        cloudUser = session?.user || null;
+        if (cloudUser) {
+          state.profileEmail = cloudUser.email || "";
+          setTimeout(() => attachCloudRealtimeListener(cloudUser.id), 0);
+        } else {
+          if (cloudUnsubscribe) { supabase.removeChannel(cloudUnsubscribe); cloudUnsubscribe = null; }
+          state.profileEmail = "";
+        }
+        syncAuthUI();
+      });
+      authSubscription = result.data.subscription;
+      if (cloudUser) {
+        state.profileEmail = cloudUser.email || "";
+        attachCloudRealtimeListener(cloudUser.id);
+      }
+      syncAuthUI();
+      return true;
+    }
+
+    async function mergeRemoteWorkspace(remote) {
+      if (!remote) return;
+      const local = buildWorkspaceSnapshot();
+      await saveRecoverySnapshot({ ...local, recoveredAt: Date.now(), recoveryReason: "before-cloud-merge" });
+      const merged = mergeWorkspaceSnapshots(local, remote);
+      isApplyingRemote = true;
+      applyWorkspaceSnapshot(merged);
+      await saveLocalOnly(merged);
+      isApplyingRemote = false;
+      await persistNow();
+      const dot = document.getElementById("saveStatusDot");
+      if (dot) dot.style.background = "var(--mint-solid)";
+      toast("รวมข้อมูลในเครื่องกับ Cloud แล้ว");
+    }
+
+    async function attachCloudRealtimeListener(uid) {
+      if (!uid) return;
+      if (cloudUnsubscribe) supabase.removeChannel(cloudUnsubscribe);
+      const { data, error } = await supabase.from("apex_user_workspaces").select("payload,updated_at").eq("user_id", uid).maybeSingle();
+      if (!error && data?.payload) {
+        const remote = typeof data.payload === "string" ? JSON.parse(data.payload) : data.payload;
+        if ((remote.savedAt || 0) > (state.lastSavedAt || 0)) await mergeRemoteWorkspace(remote);
+      } else if (!error) {
+        await persistNow();
+      }
+      cloudUnsubscribe = supabase.channel(`workspace-${uid}`)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "apex_user_workspaces", filter: `user_id=eq.${uid}` }, async (event) => {
+          const remote = event.new?.payload;
+          if (remote && (remote.savedAt || 0) > (state.lastSavedAt || 0)) await mergeRemoteWorkspace(remote);
+        })
+        .subscribe();
+    }
+
+    function openRealIDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("No IndexedDB"));
+        const req = indexedDB.open(IDB_DB, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+            req.result.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function getScopedStorageKey() {
+      const em = (state.profileEmail || "").trim().toLowerCase();
+      return em ? `${STORAGE_KEY}_${em}` : STORAGE_KEY;
+    }
+
+    function mergeWorkspaceSnapshots(local, remote) {
+      const merged = { ...local, ...remote };
+      merged.drawingsBySymbol = { ...(local.drawingsBySymbol || {}), ...(remote.drawingsBySymbol || {}) };
+      merged.alertsBySymbol = { ...(local.alertsBySymbol || {}), ...(remote.alertsBySymbol || {}) };
+      for (const sym of new Set([...Object.keys(local.drawingsBySymbol || {}), ...Object.keys(remote.drawingsBySymbol || {})])) {
+        const items = [...(local.drawingsBySymbol?.[sym] || []), ...(remote.drawingsBySymbol?.[sym] || [])];
+        merged.drawingsBySymbol[sym] = [...new Map(items.map((item, i) => [item.id || `${sym}-local-${i}`, item])).values()];
+      }
+      for (const sym of new Set([...Object.keys(local.alertsBySymbol || {}), ...Object.keys(remote.alertsBySymbol || {})])) {
+        const items = [...(local.alertsBySymbol?.[sym] || []), ...(remote.alertsBySymbol?.[sym] || [])];
+        merged.alertsBySymbol[sym] = [...new Map(items.map((item, i) => [item.id || `${sym}-alert-${i}`, item])).values()];
+      }
+      const history = [...(local.alertHistory || []), ...(remote.alertHistory || [])];
+      merged.alertHistory = [...new Map(history.map((item, i) => [item.id || JSON.stringify(item) || String(i), item])).values()];
+      merged.savedAt = Date.now();
+      return merged;
+    }
+
+    function buildWorkspaceSnapshot() {
+      const now = Date.now();
+      state.lastSavedAt = now;
+      return {
+        version: 4,
+        savedAt: now,
+        profileEmail: state.profileEmail || "",
+        symbol: state.symbol,
+        timeframe: state.timeframe,
+        drawingsBySymbol: state.drawingsBySymbol,
+        alertsBySymbol: state.alertsBySymbol,
+        alertHistory: state.alertHistory,
+        offsets: state.offsets,
+        orthoLock: state.orthoLock,
+        magnet: state.magnet,
+        layers: state.layers,
+        activeColor: state.activeColor,
+        freePan2D: state.freePan2D,
+        priceZoom: state.priceZoom,
+        pricePanOffset: state.pricePanOffset,
+        rightOffsetBars: state.rightOffsetBars,
+        barSpacing: state.barSpacing,
+        theme: state.theme
+      };
+    }
+
+    async function saveRecoverySnapshot(snap) {
+      const recoveryKey = `${getScopedStorageKey()}_RECOVERY_${snap.recoveredAt || Date.now()}`;
+      lsSet(recoveryKey, JSON.stringify(snap));
+      try {
+        const db = await openRealIDB();
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(snap, recoveryKey);
+      } catch (_) {}
+    }
+
+    async function saveLocalOnly(snap) {
+      const key = getScopedStorageKey();
+      const serialized = JSON.stringify(snap);
+      lsSet(key, serialized);
+      lsSet(STORAGE_KEY, serialized);
+      try {
+        const db = await openRealIDB();
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(snap, key);
+        tx.objectStore(IDB_STORE).put(snap, STORAGE_KEY);
+      } catch (_) {}
+    }
+
+    async function persistNow() {
+      if (isApplyingRemote) return;
+      const snap = buildWorkspaceSnapshot();
+      await saveLocalOnly(snap);
+
+      if (cloudUser) {
+        try {
+          const { error } = await supabase.from("apex_user_workspaces").upsert({
+            user_id: cloudUser.id,
+            payload: snap,
+            updated_at: new Date(snap.savedAt).toISOString()
+          }, { onConflict: "user_id" });
+          if (error) throw error;
+        } catch (err) {
+          const dot = document.getElementById("saveStatusDot");
+          if (dot) dot.style.background = "var(--coral-solid)";
+        }
+      }
+
+      const nowStr = new Date().toLocaleTimeString("th-TH", { hour12: false });
+      const el = document.getElementById("lastSavedText");
+      if (el) {
+        el.textContent = cloudUser
+          ? `ซิงค์ Supabase ล่าสุดเมื่อ ${nowStr}`
+          : `บันทึกในเครื่องล่าสุดเมื่อ ${nowStr}`;
+      }
+      const dot = document.getElementById("saveStatusDot");
+      if (dot) dot.style.background = "var(--mint-solid)";
+    }
+
+    let saveDebounce = null;
+    function queueSave() {
+      if (isApplyingRemote) return;
+      const dot = document.getElementById("saveStatusDot");
+      if (dot) dot.style.background = "var(--sunny-solid)";
+      clearTimeout(saveDebounce);
+      saveDebounce = setTimeout(persistNow, 180);
+    }
+
+    async function loadLocalWorkspace(keyOverride = null) {
+      const key = keyOverride || getScopedStorageKey();
+      let loaded = null;
+      try {
+        const raw = lsGet(key) || lsGet(STORAGE_KEY);
+        if (raw) loaded = JSON.parse(raw);
+      } catch (_) {}
+
+      try {
+        const db = await openRealIDB();
+        const idbVal = await new Promise((res) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const r = tx.objectStore(IDB_STORE).get(key);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => res(null);
+        });
+        if (idbVal && (!loaded || (idbVal.savedAt || 0) >= (loaded.savedAt || 0))) {
+          loaded = idbVal;
+        }
+      } catch (_) {}
+
+      return loaded;
+    }
+
+    function applyWorkspaceSnapshot(saved) {
+      if (!saved) return;
+      if (saved.savedAt) state.lastSavedAt = saved.savedAt;
+      if (saved.symbol) state.symbol = saved.symbol;
+      if (saved.timeframe) state.timeframe = saved.timeframe;
+      if (saved.drawingsBySymbol) state.drawingsBySymbol = saved.drawingsBySymbol;
+      if (saved.alertsBySymbol) state.alertsBySymbol = saved.alertsBySymbol;
+      if (saved.alertHistory) state.alertHistory = saved.alertHistory;
+      if (saved.offsets) state.offsets = saved.offsets;
+      if (typeof saved.orthoLock === "boolean") state.orthoLock = saved.orthoLock;
+      if (typeof saved.magnet === "boolean") state.magnet = saved.magnet;
+      if (saved.activeColor) state.activeColor = saved.activeColor;
+      if (typeof saved.freePan2D === "boolean") state.freePan2D = saved.freePan2D;
+      if (Number.isFinite(saved.priceZoom)) state.priceZoom = saved.priceZoom;
+      if (Number.isFinite(saved.pricePanOffset)) state.pricePanOffset = saved.pricePanOffset;
+      if (Number.isFinite(saved.rightOffsetBars)) state.rightOffsetBars = saved.rightOffsetBars;
+      if (Number.isFinite(saved.barSpacing)) state.barSpacing = saved.barSpacing;
+      if (["daylight", "batman", "kitty", "naga"].includes(saved.theme)) state.theme = saved.theme;
+      applyTheme(state.theme);
+      syncFreePanUI();
+      if (saved.layers) {
+        Object.assign(state.layers, saved.layers);
+        document.getElementById("optFootprint").checked = state.layers.footprint;
+        document.getElementById("optSessions").checked = state.layers.sessions;
+        document.getElementById("optLevels").checked = state.layers.levels;
+        document.getElementById("optFvg").checked = state.layers.fvg;
+        document.getElementById("optEma").checked = state.layers.ema;
+        document.getElementById("optPatterns").checked = state.layers.patterns;
+      }
+      syncSymbolUI();
+      syncTfUI();
+      syncOrthoUI();
+      renderAlertsDrawer();
+    }
+
+    // ---------------------------------------------------------------------
+    // 2. TOAST & AUTH UI SYNC
+    // ---------------------------------------------------------------------
+    function toast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    let isSignUpMode = false;
+    function syncAuthUI() {
+      const isCloud = state.authMode === "cloud";
+      const isLoggedIn = isCloud ? !!cloudUser : !!state.profileEmail;
+      const email = isCloud ? (cloudUser?.email || "") : (state.profileEmail || "");
+
+      const headerDot = document.getElementById("headerAuthDot");
+      const headerLabel = document.getElementById("headerAuthLabel");
+      if (isLoggedIn) {
+        headerDot.style.background = isCloud ? "#4ADE80" : "#FCD34D";
+        headerLabel.textContent = email.split("@")[0] || email;
+      } else {
+        headerDot.style.background = "#CBD5E1";
+        headerLabel.textContent = "เข้าสู่ระบบ";
+      }
+
+      const banner = document.getElementById("cloudModeBanner");
+      const title = document.getElementById("cloudModeTitle");
+      const badge = document.getElementById("cloudModeBadge");
+      if (isCloud) {
+        banner.style.background = "var(--mint-bg)";
+        banner.style.color = "var(--mint-ink)";
+        title.textContent = cloudUser ? "Cloud Sync ออนไลน์ (เรียลไทม์)" : "เชื่อมต่อ Cloud แล้ว (รอเข้าสู่ระบบ)";
+        badge.textContent = "CLOUD LIVE";
+      } else {
+        banner.style.background = "var(--sunny-bg)";
+        banner.style.color = "var(--sunny-ink)";
+        title.textContent = "โหมดบันทึกในเครื่อง (Local)";
+        badge.textContent = "LOCAL";
+      }
+
+      const formBox = document.getElementById("authFormBox");
+      const profileBox = document.getElementById("authProfileBox");
+      if (isLoggedIn) {
+        formBox.classList.add("hidden");
+        profileBox.classList.remove("hidden");
+        document.getElementById("loggedEmailText").textContent = email;
+        document.getElementById("loggedSyncDetail").textContent = isCloud
+          ? "ซิงค์ข้ามอุปกรณ์แบบเรียลไทม์เปิดใช้งานอยู่"
+          : "บันทึกแยกตามอีเมลในเครื่องนี้ (ตั้งค่า Cloud เพื่อซิงค์ข้ามเครื่อง)";
+      } else {
+        formBox.classList.remove("hidden");
+        profileBox.classList.add("hidden");
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // 3. LIVE MARKET DATA (BINANCE REST + WS + POLLING FALLBACK, XAU, US100)
+    // ---------------------------------------------------------------------
+    let pollTimer = null;
+
+    function isMarketClosed(sym) {
+      if (sym === "BTCUSD") return false;
+      const ny = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
+      const day = ny.getDay();
+      const mins = ny.getHours() * 60 + ny.getMinutes();
+      if (day === 5 && mins >= 17 * 60) return true;
+      if (day === 6) return true;
+      if (day === 0 && mins < 18 * 60) return true;
+      if (mins >= 17 * 60 && mins < 18 * 60) return true;
+      return false;
+    }
+
+    async function fetchBinanceLatest(tf) {
+      const resp = await fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${tf}&limit=260`);
+      const rows = await resp.json();
+      if (!Array.isArray(rows)) throw new Error("Bad response");
+      return rows.map((k) => {
+        const totalVol = parseFloat(k[5]);
+        const buyVol = parseFloat(k[9]);
+        const sellVol = Math.max(0, totalVol - buyVol);
+        return {
+          time: Math.floor(k[0] / 1000),
+          open: parseFloat(k[1]),
+          high: parseFloat(k[2]),
+          low: parseFloat(k[3]),
+          close: parseFloat(k[4]),
+          volume: totalVol,
+          buyVol,
+          sellVol
+        };
+      });
+    }
+
+    async function fetchMarketCandles() {
+      clearInterval(pollTimer);
+
+      const sym = state.symbol;
+      const tf = state.timeframe;
+      const tag = document.getElementById("feedTag");
+      const offsetBox = document.getElementById("offsetBox");
+      const offsetInput = document.getElementById("offsetInput");
+      offsetInput.value = state.offsets[sym] || 0;
+
+      if (sym === "BTCUSD") {
+        state.marketClosed = false;
+        offsetBox.classList.add("hidden");
+        offsetBox.classList.remove("flex");
+        tag.textContent = "BINANCE BTCUSDT · LIVE 3s POLL";
+        tag.style.background = "var(--mint-bg)";
+        tag.style.color = "var(--mint-ink)";
+
+        try {
+          state.candles = await fetchBinanceLatest(tf);
+          pollTimer = setInterval(async () => {
+            if (state.symbol !== "BTCUSD") return;
+            try {
+              const latest = await fetchBinanceLatest(tf);
+              if (latest.length) {
+                state.candles = latest;
+                evaluateAlerts(latest[latest.length - 1].close);
+              }
+            } catch (_) {}
+          }, 3000);
+        } catch (_) {
+          tag.textContent = "BTCUSD · OFFLINE DEMO";
+          tag.style.background = "var(--sunny-bg)";
+          tag.style.color = "var(--sunny-ink)";
+          buildSpotSeries(sym, tf, 96500);
+        }
+      } else {
+        offsetBox.classList.remove("hidden");
+        offsetBox.classList.add("flex");
+        const closed = isMarketClosed(sym);
+        state.marketClosed = closed;
+        tag.textContent = closed ? `${sym} · MARKET CLOSED · INDICATIVE` : `${sym} · LIVE QUOTE / SYNTHETIC HISTORY`;
+        tag.style.background = closed ? "var(--coral-bg)" : "var(--sunny-bg)";
+        tag.style.color = closed ? "var(--coral-ink)" : "var(--sunny-ink)";
+
+        const offset = Number(state.offsets[sym] || 0);
+        let spotPrice = sym === "XAUUSD" ? 2918.50 : 21465.00;
+        try {
+          if (sym === "XAUUSD") {
+            const r = await fetch("https://api.gold-api.com/price/XAU");
+            const j = await r.json();
+            if (j?.price) spotPrice = parseFloat(j.price);
+          } else {
+            const r = await fetch("https://corsproxy.io/?https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?interval=15m&range=5d");
+            const j = await r.json();
+            const px = j?.chart?.result?.[0]?.meta?.regularMarketPrice;
+            if (px) spotPrice = parseFloat(px);
+          }
+        } catch (_) {}
+
+        buildSpotSeries(sym, tf, spotPrice + offset);
+
+        if (!closed && sym === "XAUUSD") {
+          pollTimer = setInterval(async () => {
+            try {
+              const r = await fetch("https://api.gold-api.com/price/XAU");
+              const j = await r.json();
+              if (j?.price && state.candles.length) {
+                const p = parseFloat(j.price) + Number(state.offsets.XAUUSD || 0);
+                const last = state.candles[state.candles.length - 1];
+                last.close = p;
+                last.high = Math.max(last.high, p);
+                last.low = Math.min(last.low, p);
+                evaluateAlerts(p);
+              }
+            } catch (_) {}
+          }, 4000);
+        }
+      }
+    }
+
+    function buildSpotSeries(sym, tf, latestClose) {
+      const step = TF_SEC[tf] || 900;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const aligned = nowSec - (nowSec % step);
+      const scale = sym === "BTCUSD" ? 70 : sym === "XAUUSD" ? 3.0 : 25;
+      const out = [];
+      let p = latestClose;
+
+      for (let i = 0; i < 220; i++) {
+        const t = aligned - i * step;
+        const move = (Math.sin(i * 0.42) * 0.5 + Math.cos(i * 1.07) * 0.5) * scale;
+        const close = p;
+        const open = close - move;
+        const high = Math.max(open, close) + Math.abs(Math.sin(i * 0.75)) * scale * 0.8;
+        const low = Math.min(open, close) - Math.abs(Math.cos(i * 0.65)) * scale * 0.8;
+        const buyVol = sym === "BTCUSD" ? +(85 + Math.abs(Math.sin(i)) * 165).toFixed(1) : 0;
+        const sellVol = sym === "BTCUSD" ? +(65 + Math.abs(Math.cos(i)) * 145).toFixed(1) : 0;
+        out.unshift({ time: t, open, high, low, close, volume: buyVol + sellVol, buyVol, sellVol });
+        p = open;
+      }
+      state.candles = out;
+    }
+
+    // ---------------------------------------------------------------------
+    // 4. COORDINATE MAPPING & ORTHO ENGINE
+    // ---------------------------------------------------------------------
+    const canvas = document.getElementById("chartCanvas");
+    const ctx = canvas.getContext("2d");
+    const chartWrap = document.getElementById("chartWrap");
+
+    const RIGHT_AXIS_W = 76;
+    const BOTTOM_AXIS_H = 26;
+
+    function getActiveCandles() {
+      if (state.replay.active && state.replay.cutIdx !== null) {
+        return state.candles.slice(0, state.replay.cutIdx + 1);
+      }
+      return state.candles;
+    }
+
+    function getDims() {
+      const w = chartWrap.clientWidth;
+      const h = chartWrap.clientHeight;
+      return {
+        w,
+        h,
+        plotW: Math.max(120, w - RIGHT_AXIS_W),
+        plotH: Math.max(120, h - BOTTOM_AXIS_H)
+      };
+    }
+
+    function idxToX(idx) {
+      const { plotW } = getDims();
+      const vis = getActiveCandles();
+      const lastIdx = Math.max(0, vis.length - 1);
+      return plotW - ((lastIdx - idx) + state.rightOffsetBars) * state.barSpacing;
+    }
+
+    function xToIdxFloat(x) {
+      const { plotW } = getDims();
+      const vis = getActiveCandles();
+      const lastIdx = Math.max(0, vis.length - 1);
+      return lastIdx - ((plotW - x) / state.barSpacing - state.rightOffsetBars);
+    }
+
+    function timeToX(ts) {
+      const vis = getActiveCandles();
+      if (!vis.length) return 0;
+      const step = TF_SEC[state.timeframe] || 900;
+      const lastBar = vis[vis.length - 1];
+      return idxToX((vis.length - 1) + (ts - lastBar.time) / step);
+    }
+
+    function xToTime(x) {
+      const vis = getActiveCandles();
+      if (!vis.length) return Math.floor(Date.now() / 1000);
+      const step = TF_SEC[state.timeframe] || 900;
+      const lastIdx = vis.length - 1;
+      return Math.round(vis[lastIdx].time + (xToIdxFloat(x) - lastIdx) * step);
+    }
+
+    function getPriceBounds() {
+      const { plotW } = getDims();
+      const vis = getActiveCandles();
+      if (!vis.length) return { min: 0, max: 100 };
+
+      const i0 = Math.max(0, Math.floor(xToIdxFloat(0)) - 1);
+      const i1 = Math.min(vis.length - 1, Math.ceil(xToIdxFloat(plotW)) + 1);
+
+      let lo = Infinity, hi = -Infinity;
+      for (let i = i0; i <= i1; i++) {
+        const c = vis[i];
+        if (!c) continue;
+        if (c.low < lo) lo = c.low;
+        if (c.high > hi) hi = c.high;
+      }
+      if (!isFinite(lo) || !isFinite(hi)) {
+        const last = vis[vis.length - 1];
+        lo = last.low;
+        hi = last.high;
+      }
+
+      const mid = (lo + hi) * 0.5;
+      const rawSpan = Math.max(hi - lo, mid * 0.0015);
+      const pad = state.symbol === "BTCUSD" ? 1.38 : 1.24;
+      const span = (rawSpan * pad) / state.priceZoom;
+
+      return {
+        min: mid - span * 0.5 + state.pricePanOffset,
+        max: mid + span * 0.5 + state.pricePanOffset
+      };
+    }
+
+    function priceToY(p) {
+      const { plotH } = getDims();
+      const { min, max } = getPriceBounds();
+      return plotH - ((p - min) / (max - min || 1)) * plotH;
+    }
+
+    function yToPrice(y) {
+      const { plotH } = getDims();
+      const { min, max } = getPriceBounds();
+      return min + ((plotH - y) / (plotH || 1)) * (max - min);
+    }
+
+    function snapPoint(x, y) {
+      if (!state.magnet) return { time: xToTime(x), price: yToPrice(y) };
+      const vis = getActiveCandles();
+      const idx = Math.round(xToIdxFloat(x));
+      if (idx >= 0 && idx < vis.length) {
+        const c = vis[idx];
+        const rawP = yToPrice(y);
+        const opts = [c.open, c.high, c.low, c.close];
+        let best = opts[0];
+        for (const o of opts) {
+          if (Math.abs(rawP - o) < Math.abs(rawP - best)) best = o;
+        }
+        return { time: c.time, price: best };
+      }
+      return { time: xToTime(x), price: yToPrice(y) };
+    }
+
+    function applyStraightLineConstraint(anchor, candidate, sx, sy) {
+      const x1 = timeToX(anchor.time);
+      const y1 = priceToY(anchor.price);
+      const dx = sx - x1;
+      const dy = sy - y1;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 4) {
+        state.snapLabel = null;
+        return candidate;
+      }
+
+      const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+      const absDeg = Math.abs(deg);
+      const hardLock = state.orthoLock || state.shiftDown;
+
+      if (hardLock) {
+        const snappedRad = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+        const sDeg = Math.round((snappedRad * 180) / Math.PI);
+        const norm = Math.abs(sDeg) === 180 ? 0 : Math.abs(sDeg);
+        if (norm === 0) {
+          state.snapLabel = "ล็อกตรงแนวนอน 0°";
+          state.snapPos = { x: sx, y: y1 };
+          return { time: candidate.time, price: anchor.price };
+        }
+        if (norm === 90) {
+          state.snapLabel = "ล็อกตรงแนวตั้ง 90°";
+          state.snapPos = { x: x1, y: sy };
+          return { time: anchor.time, price: candidate.price };
+        }
+        const tx = x1 + Math.cos(snappedRad) * dist;
+        const ty = y1 + Math.sin(snappedRad) * dist;
+        state.snapLabel = "ล็อกมุมเฉียง 45°";
+        state.snapPos = { x: tx, y: ty };
+        return { time: xToTime(tx), price: yToPrice(ty) };
+      }
+
+      const nearHoriz = Math.min(absDeg, Math.abs(180 - absDeg)) <= 4.5;
+      const nearVert = Math.abs(90 - absDeg) <= 4.5;
+      if (nearHoriz) {
+        state.snapLabel = "ตรงแนวนอน 0°";
+        state.snapPos = { x: sx, y: y1 };
+        return { time: candidate.time, price: anchor.price };
+      }
+      if (nearVert) {
+        state.snapLabel = "ตรงแนวตั้ง 90°";
+        state.snapPos = { x: x1, y: sy };
+        return { time: anchor.time, price: candidate.price };
+      }
+
+      state.snapLabel = null;
+      return candidate;
+    }
+
+    function fmtPrice(v) {
+      if (v === null || v === undefined || isNaN(v)) return "--";
+      return Number(v).toFixed(2);
+    }
+
+    function fmtTime(ts, withDate = false) {
+      const d = new Date(ts * 1000);
+      if (withDate) {
+        return d.toLocaleString("th-TH", { month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+      }
+      return d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
+    }
+
+    // ---------------------------------------------------------------------
+    // 5. 120FPS CANVAS RENDERING
+    // ---------------------------------------------------------------------
+    function ensureCanvasSize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const w = chartWrap.clientWidth;
+      const h = chartWrap.clientHeight;
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawLoop() {
+      ensureCanvasSize();
+      const { w, h, plotW, plotH } = getDims();
+      const vis = getActiveCandles();
+
+      ctx.fillStyle = "#F8FBFF";
+      ctx.fillRect(0, 0, w, h);
+
+      if (!vis.length) {
+        requestAnimationFrame(drawLoop);
+        return;
+      }
+
+      const { min: minP, max: maxP } = getPriceBounds();
+
+      drawGridAndSessions(plotW, plotH, minP, maxP, vis);
+      if (state.layers.levels) drawDayHighLow(plotW, plotH, vis);
+      if (state.layers.fvg) drawFvgZones(plotW, plotH, vis);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, plotW, plotH);
+      ctx.clip();
+      drawDrawingsLayer(plotW, plotH, vis);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, plotW, plotH);
+      ctx.clip();
+      if (state.layers.ema) drawEmaLayer(vis);
+      drawCandlesAndFlowLayer(plotW, plotH, vis);
+      drawAlertLinesLayer(plotW);
+      drawSelectionHandlesLayer();
+      ctx.restore();
+
+      drawCrosshairLayer(plotW, plotH);
+      drawRightPriceAxis(w, plotW, plotH, minP, maxP, vis);
+      drawBottomTimeAxis(w, h, plotW, plotH, vis);
+
+      const badge = document.getElementById("angleBadge");
+      if (state.snapLabel && state.snapPos) {
+        badge.textContent = state.snapLabel;
+        badge.style.left = `${Math.min(plotW - 140, Math.max(10, state.snapPos.x + 12))}px`;
+        badge.style.top = `${Math.min(plotH - 34, Math.max(10, state.snapPos.y - 26))}px`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      syncReadouts(vis);
+      requestAnimationFrame(drawLoop);
+    }
+
+    function drawGridAndSessions(plotW, plotH, minP, maxP, vis) {
+      const rawStep = (maxP - minP) / 6;
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStep || 1)));
+      const norm = rawStep / mag;
+      const stepP = norm < 1.5 ? mag : norm < 3.5 ? 2 * mag : norm < 7.5 ? 5 * mag : 10 * mag;
+
+      ctx.strokeStyle = "rgba(14, 165, 233, 0.08)";
+      ctx.lineWidth = 1;
+      const startP = Math.ceil(minP / stepP) * stepP;
+      for (let p = startP; p <= maxP; p += stepP) {
+        const y = Math.round(priceToY(p)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+      }
+
+      const i0 = Math.max(0, Math.floor(xToIdxFloat(0)));
+      const i1 = Math.min(vis.length - 1, Math.ceil(xToIdxFloat(plotW)));
+      const every = Math.max(1, Math.ceil(76 / state.barSpacing));
+
+      for (let i = i0; i <= i1; i++) {
+        const c = vis[i];
+        if (!c) continue;
+        const x = Math.round(idxToX(i)) + 0.5;
+
+        if (i % every === 0) {
+          ctx.strokeStyle = "rgba(14, 165, 233, 0.07)";
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, plotH); ctx.stroke();
+        }
+
+        if (state.layers.sessions) {
+          const d = new Date(c.time * 1000);
+          const uh = d.getUTCHours();
+          const um = d.getUTCMinutes();
+          if (um === 0 && (uh === 0 || uh === 8 || uh === 13)) {
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = uh === 0 ? "rgba(14,165,233,0.28)" : uh === 8 ? "rgba(22,163,100,0.28)" : "rgba(245,158,11,0.32)";
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, plotH); ctx.stroke();
+            ctx.fillStyle = "#54657E";
+            ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+            ctx.fillText(uh === 0 ? "ASIA" : uh === 8 ? "LONDON" : "NEW YORK", x + 4, 14);
+            ctx.restore();
+          }
+        }
+      }
+    }
+
+    function drawDayHighLow(plotW, plotH, vis) {
+      const slice = vis.slice(-96);
+      let hi = -Infinity, lo = Infinity;
+      for (const c of slice) {
+        if (c.high > hi) hi = c.high;
+        if (c.low < lo) lo = c.low;
+      }
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+      const yH = priceToY(hi);
+      if (yH > 8 && yH < plotH - 8) {
+        ctx.strokeStyle = "rgba(15, 122, 74, 0.35)";
+        ctx.beginPath(); ctx.moveTo(0, yH); ctx.lineTo(plotW, yH); ctx.stroke();
+        ctx.fillStyle = "#0F7A4A";
+        ctx.fillText(`DH ${fmtPrice(hi)}`, 8, yH - 3);
+      }
+      const yL = priceToY(lo);
+      if (yL > 8 && yL < plotH - 8) {
+        ctx.strokeStyle = "rgba(200, 50, 40, 0.35)";
+        ctx.beginPath(); ctx.moveTo(0, yL); ctx.lineTo(plotW, yL); ctx.stroke();
+        ctx.fillStyle = "#C83228";
+        ctx.fillText(`DL ${fmtPrice(lo)}`, 8, yL + 10);
+      }
+      ctx.restore();
+    }
+
+    function drawFvgZones(plotW, plotH, vis) {
+      const i0 = Math.max(2, Math.floor(xToIdxFloat(0)));
+      const i1 = Math.min(vis.length - 1, Math.ceil(xToIdxFloat(plotW)));
+      for (let i = i0; i <= i1; i++) {
+        const c0 = vis[i - 2];
+        const c2 = vis[i];
+        if (!c0 || !c2) continue;
+        const x1 = idxToX(i - 2);
+        const wBox = Math.min(plotW - x1, state.barSpacing * 8);
+        if (c2.low > c0.high) {
+          ctx.fillStyle = "rgba(22, 163, 100, 0.10)";
+          ctx.fillRect(x1, priceToY(c2.low), wBox, priceToY(c0.high) - priceToY(c2.low));
+        } else if (c2.high < c0.low) {
+          ctx.fillStyle = "rgba(239, 68, 68, 0.10)";
+          ctx.fillRect(x1, priceToY(c0.low), wBox, priceToY(c2.high) - priceToY(c0.low));
+        }
+      }
+    }
+
+    function drawEmaLayer(vis) {
+      const makeEma = (len) => {
+        const k = 2 / (len + 1);
+        let acc = vis[0].close;
+        return vis.map((c, idx) => (idx === 0 ? acc : (acc = c.close * k + acc * (1 - k))));
+      };
+      [
+        { vals: makeEma(21), col: "#0EA5E9" },
+        { vals: makeEma(50), col: "#8B5CF6" }
+      ].forEach(({ vals, col }) => {
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        vals.forEach((v, i) => {
+          const x = idxToX(i);
+          const y = priceToY(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function drawDrawingsLayer(plotW, plotH, vis) {
+      const items = [...(state.drawingsBySymbol[state.symbol] || [])];
+      if (state.draftObj) items.push(state.draftObj);
+      const livePx = vis[vis.length - 1]?.close || 0;
+
+      for (const d of items) {
+        if (d.hidden) continue;
+        ctx.save();
+        ctx.strokeStyle = d.color || "#0EA5E9";
+        ctx.lineWidth = d.width || 2.2;
+
+        if (d.type === "trendline") {
+          const x1 = timeToX(d.p1.time);
+          const y1 = priceToY(d.p1.price);
+          const x2 = timeToX(d.p2.time);
+          const y2 = priceToY(d.p2.price);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+          if (Math.abs(d.p1.price - d.p2.price) < 1e-6) {
+            ctx.fillStyle = d.color || "#0EA5E9";
+            ctx.font = "700 10px 'JetBrains Mono', monospace";
+            ctx.fillText(`0° · ${fmtPrice(d.p1.price)}`, Math.min(x1, x2) + 6, y1 - 6);
+          }
+        } else if (d.type === "hline") {
+          const y = priceToY(d.p1.price);
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+          ctx.fillStyle = d.color || "#16A364";
+          ctx.font = "700 10px 'JetBrains Mono', monospace";
+          ctx.fillText(`0° — ${fmtPrice(d.p1.price)}`, 10, y - 5);
+        } else if (d.type === "vline") {
+          const x = timeToX(d.p1.time);
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, plotH); ctx.stroke();
+        } else if (d.type === "rect") {
+          const x1 = timeToX(d.p1.time), y1 = priceToY(d.p1.price);
+          const x2 = timeToX(d.p2.time), y2 = priceToY(d.p2.price);
+          ctx.fillStyle = (d.color || "#F59E0B") + "22";
+          ctx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+          ctx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+        } else if (d.type === "fib") {
+          const x1 = timeToX(d.p1.time), x2 = timeToX(d.p2.time);
+          const left = Math.min(x1, x2), right = Math.max(x1, x2, left + 90);
+          ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+          [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1].forEach((lvl) => {
+            const p = d.p1.price + (d.p2.price - d.p1.price) * lvl;
+            const y = priceToY(p);
+            ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+            ctx.fillStyle = d.color || "#8B5CF6";
+            ctx.fillText(`${lvl} (${fmtPrice(p)})`, left + 4, y - 3);
+          });
+        } else if (d.type === "long" || d.type === "short") {
+          const x1 = timeToX(d.p1.time), x2 = timeToX(d.p2.time);
+          const left = Math.min(x1, x2);
+          const bw = Math.max(70, Math.abs(x2 - x1));
+          const entry = d.p1.price;
+          const yE = priceToY(entry);
+          const yT = priceToY(d.tpPrice);
+          const yS = priceToY(d.slPrice);
+
+          ctx.fillStyle = "rgba(22, 163, 100, 0.16)";
+          ctx.fillRect(left, Math.min(yE, yT), bw, Math.abs(yT - yE));
+          ctx.fillStyle = "rgba(239, 68, 68, 0.16)";
+          ctx.fillRect(left, Math.min(yE, yS), bw, Math.abs(yS - yE));
+
+          if (d.type === "long") {
+            if (livePx >= entry) {
+              const yFill = priceToY(Math.min(livePx, d.tpPrice));
+              ctx.fillStyle = "rgba(22, 163, 100, 0.45)";
+              ctx.fillRect(left, yFill, bw, yE - yFill);
+            } else {
+              const yFill = priceToY(Math.max(livePx, d.slPrice));
+              ctx.fillStyle = "rgba(239, 68, 68, 0.45)";
+              ctx.fillRect(left, yE, bw, yFill - yE);
+            }
+          } else {
+            if (livePx <= entry) {
+              const yFill = priceToY(Math.max(livePx, d.tpPrice));
+              ctx.fillStyle = "rgba(22, 163, 100, 0.45)";
+              ctx.fillRect(left, yE, bw, yFill - yE);
+            } else {
+              const yFill = priceToY(Math.min(livePx, d.slPrice));
+              ctx.fillStyle = "rgba(239, 68, 68, 0.45)";
+              ctx.fillRect(left, yFill, bw, yE - yFill);
+            }
+          }
+
+          ctx.strokeStyle = "#182234";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(left, yE); ctx.lineTo(left + bw, yE); ctx.stroke();
+
+          const rr = (Math.abs(d.tpPrice - entry) / (Math.abs(entry - d.slPrice) || 1)).toFixed(2);
+          ctx.fillStyle = "#182234";
+          ctx.font = "800 10px 'JetBrains Mono', monospace";
+          ctx.fillText(`${d.type.toUpperCase()} · R:R ${rr}`, left + 6, yE - 5);
+        } else if (d.type === "ruler") {
+          const x1 = timeToX(d.p1.time), y1 = priceToY(d.p1.price);
+          const x2 = timeToX(d.p2.time), y2 = priceToY(d.p2.price);
+          const left = Math.min(x1, x2), top = Math.min(y1, y2);
+          ctx.fillStyle = "rgba(14, 165, 233, 0.15)";
+          ctx.strokeStyle = "#0EA5E9";
+          ctx.fillRect(left, top, Math.abs(x2 - x1), Math.abs(y2 - y1));
+          ctx.strokeRect(left, top, Math.abs(x2 - x1), Math.abs(y2 - y1));
+          const diff = d.p2.price - d.p1.price;
+          const pct = ((diff / (d.p1.price || 1)) * 100).toFixed(2);
+          ctx.fillStyle = "#0369A1";
+          ctx.font = "700 10px 'JetBrains Mono', monospace";
+          ctx.fillText(`${diff >= 0 ? "+" : ""}${fmtPrice(diff)} (${pct}%)`, left + 6, top - 6);
+        } else if (d.type === "text") {
+          const tx = timeToX(d.p1.time);
+          const ty = priceToY(d.p1.price);
+          const label = d.text || "Note";
+          ctx.font = "700 12px 'Inter', sans-serif";
+          const tw = ctx.measureText(label).width;
+          ctx.fillStyle = "rgba(255,255,255,0.88)";
+          ctx.fillRect(tx - 5, ty - 14, tw + 10, 20);
+          ctx.strokeStyle = d.color || "#0EA5E9";
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(tx - 5, ty - 14, tw + 10, 20);
+          ctx.fillStyle = d.color || "#182234";
+          ctx.fillText(label, tx, ty);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function drawCandlesAndFlowLayer(plotW, plotH, vis) {
+      const i0 = Math.max(0, Math.floor(xToIdxFloat(0)) - 1);
+      const i1 = Math.min(vis.length - 1, Math.ceil(xToIdxFloat(plotW)) + 1);
+      const bodyW = Math.max(4, Math.min(28, state.barSpacing * 0.66));
+
+      const showFlow = state.symbol === "BTCUSD" && state.layers.footprint && state.barSpacing >= 11;
+      let lane0End = -9999;
+      let lane1End = -9999;
+
+      for (let i = i0; i <= i1; i++) {
+        const c = vis[i];
+        if (!c) continue;
+        const x = idxToX(i);
+        const yO = priceToY(c.open);
+        const yC = priceToY(c.close);
+        const yH = priceToY(c.high);
+        const yL = priceToY(c.low);
+        const bull = c.close >= c.open;
+
+        ctx.strokeStyle = bull ? "#0F7A4A" : "#C83228";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(x, yH); ctx.lineTo(x, yL); ctx.stroke();
+
+        const top = Math.min(yO, yC);
+        const hBody = Math.max(2.5, Math.abs(yC - yO));
+        ctx.fillStyle = bull ? "#DDF7EA" : "#FFE2DF";
+        ctx.strokeStyle = bull ? "#16A364" : "#EF4444";
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(x - bodyW * 0.5, top, bodyW, hBody);
+        ctx.strokeRect(x - bodyW * 0.5, top, bodyW, hBody);
+
+        if (showFlow && (c.buyVol > 0 || c.sellVol > 0)) {
+          const halfSpan = 34;
+          let lane = 0;
+          if (x - halfSpan < lane0End) {
+            if (x - halfSpan < lane1End) continue;
+            lane = 1;
+            lane1End = x + halfSpan;
+          } else {
+            lane0End = x + halfSpan;
+          }
+          const baseY = Math.min(plotH - 22, yL + 12 + lane * 23);
+          ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#0F7A4A";
+          ctx.fillText(`BUY ${c.buyVol.toFixed(1)}`, x, baseY);
+          ctx.fillStyle = "#C83228";
+          ctx.fillText(`SELL ${c.sellVol.toFixed(1)}`, x, baseY + 11);
+        }
+
+        if (state.layers.patterns && i > 0) {
+          const body = Math.abs(c.close - c.open);
+          const range = Math.max(0.0001, c.high - c.low);
+          const lowerWick = Math.min(c.open, c.close) - c.low;
+          if (lowerWick > body * 2.2 && body / range < 0.3) {
+            ctx.fillStyle = "#5B21B6";
+            ctx.font = "800 8.5px 'Inter', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("PIN", x, yH - 5);
+          }
+        }
+      }
+      ctx.textAlign = "left";
+    }
+
+    function drawAlertLinesLayer(plotW) {
+      const list = state.alertsBySymbol[state.symbol] || [];
+      list.forEach((al) => {
+        if (!al.active) return;
+        const y = Math.round(priceToY(al.price)) + 0.5;
+        ctx.save();
+        ctx.setLineDash([5, 3]);
+        ctx.strokeStyle = "#F59E0B";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+        ctx.fillStyle = "#B45309";
+        ctx.font = "700 9.5px 'JetBrains Mono', monospace";
+        ctx.fillText(`🔔 ${fmtPrice(al.price)}`, 10, y - 4);
+        ctx.restore();
+      });
+    }
+
+    function drawSelectionHandlesLayer() {
+      if (!state.selectedId) return;
+      const d = (state.drawingsBySymbol[state.symbol] || []).find((x) => x.id === state.selectedId);
+      if (!d || d.hidden) return;
+
+      const drawDot = (hx, hy, fill = "#FFFFFF", stroke = "#0EA5E9") => {
+        ctx.save();
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      };
+
+      if (d.p1) drawDot(timeToX(d.p1.time), priceToY(d.p1.price));
+      if (d.p2 && d.type !== "hline" && d.type !== "vline") {
+        drawDot(timeToX(d.p2.time), priceToY(d.p2.price));
+      }
+      if (d.type === "long" || d.type === "short") {
+        const mx = (timeToX(d.p1.time) + Math.max(timeToX(d.p2.time), timeToX(d.p1.time) + 70)) * 0.5;
+        drawDot(mx, priceToY(d.tpPrice), "#DDF7EA", "#16A364");
+        drawDot(mx, priceToY(d.slPrice), "#FFE2DF", "#EF4444");
+      }
+    }
+
+    function drawCrosshairLayer(plotW, plotH) {
+      if (!state.hoverPt) return;
+      const { x, y } = state.hoverPt;
+      if (x < 0 || x > plotW || y < 0 || y > plotH) return;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(24, 34, 52, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, y); ctx.lineTo(plotW, y);
+      ctx.moveTo(x, 0); ctx.lineTo(x, plotH);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawRightPriceAxis(w, plotW, plotH, minP, maxP, vis) {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(plotW, 0, RIGHT_AXIS_W, plotH);
+      ctx.strokeStyle = "#DCE7F7";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(plotW + 0.5, 0); ctx.lineTo(plotW + 0.5, plotH); ctx.stroke();
+
+      const rawStep = (maxP - minP) / 6;
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStep || 1)));
+      const norm = rawStep / mag;
+      const stepP = norm < 1.5 ? mag : norm < 3.5 ? 2 * mag : norm < 7.5 ? 5 * mag : 10 * mag;
+
+      ctx.fillStyle = "#54657E";
+      ctx.font = "600 10.5px 'JetBrains Mono', monospace";
+      const startP = Math.ceil(minP / stepP) * stepP;
+      for (let p = startP; p <= maxP; p += stepP) {
+        const y = priceToY(p);
+        if (y > 10 && y < plotH - 10) {
+          ctx.fillText(fmtPrice(p), plotW + 7, y + 3.5);
+        }
+      }
+
+      const last = vis[vis.length - 1];
+      if (last) {
+        const y = Math.max(14, Math.min(plotH - 14, priceToY(last.close)));
+        const bull = last.close >= last.open;
+        ctx.fillStyle = bull ? "#16A364" : "#EF4444";
+        ctx.fillRect(plotW + 2, y - 12, RIGHT_AXIS_W - 4, 24);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+        ctx.fillText(fmtPrice(last.close), plotW + 6, y - 1);
+
+        const stepSec = TF_SEC[state.timeframe] || 900;
+        const rem = Math.max(0, (last.time + stepSec) - Math.floor(Date.now() / 1000));
+        const mm = String(Math.floor(rem / 60)).padStart(2, "0");
+        const ss = String(rem % 60).padStart(2, "0");
+        ctx.font = "600 9px 'JetBrains Mono', monospace";
+        ctx.fillText(state.marketClosed ? "CLOSED" : `${mm}:${ss}`, plotW + 6, y + 9);
+      }
+
+      if (state.hoverPt && state.hoverPt.y >= 0 && state.hoverPt.y <= plotH) {
+        const hy = state.hoverPt.y;
+        ctx.fillStyle = "#0EA5E9";
+        ctx.fillRect(plotW + 2, hy - 10, RIGHT_AXIS_W - 4, 20);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+        ctx.fillText(fmtPrice(yToPrice(hy)), plotW + 6, hy + 3.5);
+      }
+    }
+
+    function drawBottomTimeAxis(w, h, plotW, plotH, vis) {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, plotH, w, BOTTOM_AXIS_H);
+      ctx.strokeStyle = "#DCE7F7";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, plotH + 0.5); ctx.lineTo(w, plotH + 0.5); ctx.stroke();
+
+      const i0 = Math.max(0, Math.floor(xToIdxFloat(0)));
+      const i1 = Math.min(vis.length - 1, Math.ceil(xToIdxFloat(plotW)));
+      const every = Math.max(1, Math.ceil(76 / state.barSpacing));
+
+      ctx.fillStyle = "#54657E";
+      ctx.font = "600 10.5px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      for (let i = i0; i <= i1; i++) {
+        if (i % every !== 0) continue;
+        const c = vis[i];
+        if (!c) continue;
+        const x = idxToX(i);
+        if (x > 24 && x < plotW - 24) {
+          ctx.fillText(fmtTime(c.time, state.timeframe === "1d"), x, plotH + 17);
+        }
+      }
+
+      if (state.hoverPt && state.hoverPt.x >= 0 && state.hoverPt.x <= plotW) {
+        const hx = state.hoverPt.x;
+        ctx.fillStyle = "#0EA5E9";
+        ctx.fillRect(hx - 28, plotH + 3, 56, 20);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+        ctx.fillText(fmtTime(xToTime(hx)), hx, plotH + 16.5);
+      }
+      ctx.textAlign = "left";
+    }
+
+    function syncReadouts(vis) {
+      const idx = state.hoveredIdx >= 0 && state.hoveredIdx < vis.length ? state.hoveredIdx : vis.length - 1;
+      const c = vis[idx];
+      if (!c) return;
+      document.getElementById("valO").textContent = fmtPrice(c.open);
+      document.getElementById("valH").textContent = fmtPrice(c.high);
+      document.getElementById("valL").textContent = fmtPrice(c.low);
+      document.getElementById("valC").textContent = fmtPrice(c.close);
+
+      const dWrap = document.getElementById("valDeltaWrap");
+      if (state.symbol === "BTCUSD") {
+        dWrap.classList.remove("hidden");
+        const delta = (c.buyVol || 0) - (c.sellVol || 0);
+        const el = document.getElementById("valDelta");
+        el.textContent = `${delta >= 0 ? "+" : ""}${delta.toFixed(1)}`;
+        el.style.color = delta >= 0 ? "#0F7A4A" : "#C83228";
+      } else {
+        dWrap.classList.add("hidden");
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // 6. POINTERS, FREE PAN, TEXT EDITOR & DRAWING CONTROLS
+    // ---------------------------------------------------------------------
+    const pointers = new Map();
+    let pinchDist0 = null;
+    let pinchSpacing0 = 14;
+    let gestureMode = null;
+    let lastPt = null;
+    let downPt = null;
+    let downTime = 0;
+    let editingTextId = null;
+
+    function openTextEditor(drawing, x, y) {
+      editingTextId = drawing.id;
+      const box = document.getElementById("textEditBox");
+      const inp = document.getElementById("textEditInput");
+      inp.value = drawing.text || "";
+      const { plotW, plotH } = getDims();
+      box.style.left = `${Math.min(plotW - 240, Math.max(10, x))}px`;
+      box.style.top = `${Math.min(plotH - 50, Math.max(10, y))}px`;
+      box.classList.remove("hidden");
+      setTimeout(() => { inp.focus(); inp.select(); }, 30);
+    }
+
+    function commitTextEditor() {
+      if (!editingTextId) return;
+      const val = document.getElementById("textEditInput").value.trim();
+      const arr = state.drawingsBySymbol[state.symbol] || [];
+      const item = arr.find((d) => d.id === editingTextId);
+      if (item && val) {
+        item.text = val;
+        queueSave();
+      }
+      editingTextId = null;
+      document.getElementById("textEditBox").classList.add("hidden");
+    }
+
+    document.getElementById("textEditSave").addEventListener("click", commitTextEditor);
+    document.getElementById("textEditInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") commitTextEditor();
+      if (e.key === "Escape") {
+        editingTextId = null;
+        document.getElementById("textEditBox").classList.add("hidden");
+      }
+    });
+
+    function pickDrawing(x, y) {
+      const list = state.drawingsBySymbol[state.symbol] || [];
+      for (let i = list.length - 1; i >= 0; i--) {
+        const d = list[i];
+        if (d.hidden) continue;
+        const x1 = d.p1 ? timeToX(d.p1.time) : 0;
+        const y1 = d.p1 ? priceToY(d.p1.price) : 0;
+        const x2 = d.p2 ? timeToX(d.p2.time) : x1;
+        const y2 = d.p2 ? priceToY(d.p2.price) : y1;
+
+        if (d.type === "text") {
+          if (x >= x1 - 10 && x <= x1 + 120 && y >= y1 - 22 && y <= y1 + 12) return { d, h: "move" };
+        }
+        if (d.p1 && Math.hypot(x - x1, y - y1) <= 18) return { d, h: "p1" };
+        if (d.p2 && d.type !== "hline" && d.type !== "vline" && Math.hypot(x - x2, y - y2) <= 18) {
+          return { d, h: "p2" };
+        }
+        if (d.type === "long" || d.type === "short") {
+          const mx = (x1 + Math.max(x2, x1 + 70)) * 0.5;
+          if (Math.hypot(x - mx, y - priceToY(d.tpPrice)) <= 18) return { d, h: "tp" };
+          if (Math.hypot(x - mx, y - priceToY(d.slPrice)) <= 18) return { d, h: "sl" };
+        }
+        if (d.type === "hline" && Math.abs(y - y1) <= 14) return { d, h: "move" };
+        if (d.type === "vline" && Math.abs(x - x1) <= 14) return { d, h: "move" };
+        if (d.type === "trendline") {
+          const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+          const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / l2));
+          if (Math.hypot(x - (x1 + t * (x2 - x1)), y - (y1 + t * (y2 - y1))) <= 15) {
+            return { d, h: "move" };
+          }
+        }
+        if (["rect", "fib", "long", "short", "ruler"].includes(d.type)) {
+          const l = Math.min(x1, x2), r = Math.max(x1, x2, l + 70);
+          const top = ["long", "short"].includes(d.type) ? Math.min(priceToY(d.tpPrice), priceToY(d.slPrice)) : Math.min(y1, y2);
+          const bot = ["long", "short"].includes(d.type) ? Math.max(priceToY(d.tpPrice), priceToY(d.slPrice)) : Math.max(y1, y2);
+          if (x >= l - 10 && x <= r + 10 && y >= top - 10 && y <= bot + 10) {
+            return { d, h: "move" };
+          }
+        }
+      }
+      return null;
+    }
+
+    canvas.addEventListener("dblclick", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const hit = pickDrawing(x, y);
+      if (hit && hit.d.type === "text") {
+        openTextEditor(hit.d, x, y);
+      }
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      pointers.set(e.pointerId, { x, y });
+
+      const { plotW, plotH } = getDims();
+      downPt = { x, y };
+      downTime = Date.now();
+
+      if (pointers.size === 2) {
+        const pts = Array.from(pointers.values());
+        pinchDist0 = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        pinchSpacing0 = state.barSpacing;
+        gestureMode = "pinch";
+        return;
+      }
+
+      if (state.replay.cutting) {
+        const idx = Math.max(5, Math.min(state.candles.length - 1, Math.round(xToIdxFloat(x))));
+        state.replay.cutIdx = idx;
+        state.replay.cutting = false;
+        toast(`ตัดแท่งย้อนเวลาที่ ${fmtTime(state.candles[idx].time, true)}`);
+        return;
+      }
+
+      if (x > plotW && y <= plotH) {
+        gestureMode = "scaleY";
+        lastPt = { x, y };
+        return;
+      }
+
+      if (y > plotH && x <= plotW) {
+        gestureMode = "scaleX";
+        lastPt = { x, y };
+        return;
+      }
+
+      if (state.activeTool !== "cursor") {
+        const pt = snapPoint(x, y);
+        const tool = state.activeTool;
+
+        if (tool === "hline" || tool === "vline") {
+          const item = {
+            id: genId(),
+            type: tool,
+            p1: pt,
+            color: state.activeColor,
+            width: state.activeWidth,
+            hidden: false
+          };
+          state.drawingsBySymbol[state.symbol].push(item);
+          state.selectedId = item.id;
+          selectTool("cursor");
+          queueSave();
+          toast(tool === "hline" ? "สร้างเส้นแนวนอนตรง 0° แล้ว" : "สร้างเส้นแนวตั้งตรง 90° แล้ว");
+          return;
+        }
+
+        if (tool === "text") {
+          const item = {
+            id: genId(),
+            type: "text",
+            p1: pt,
+            text: "Note",
+            color: state.activeColor,
+            width: state.activeWidth,
+            hidden: false
+          };
+          state.drawingsBySymbol[state.symbol].push(item);
+          state.selectedId = item.id;
+          selectTool("cursor");
+          queueSave();
+          openTextEditor(item, x, y);
+          return;
+        }
+
+        const span = Math.abs(getPriceBounds().max - getPriceBounds().min) * 0.12;
+        state.draftObj = {
+          id: genId(),
+          type: tool,
+          p1: pt,
+          p2: { ...pt },
+          tpPrice: tool === "long" ? pt.price + span * 1.5 : pt.price - span * 1.5,
+          slPrice: tool === "long" ? pt.price - span * 0.75 : pt.price + span * 0.75,
+          color: state.activeColor,
+          width: state.activeWidth,
+          hidden: false
+        };
+        gestureMode = "create";
+        return;
+      }
+
+      const hit = pickDrawing(x, y);
+      if (hit) {
+        state.selectedId = hit.d.id;
+        state.dragHandle = hit.h;
+        state.dragStartPt = { x, y };
+        state.dragOrigObj = JSON.parse(JSON.stringify(hit.d));
+        gestureMode = "edit";
+        return;
+      }
+
+      state.selectedId = null;
+      gestureMode = "pan2d";
+      lastPt = { x, y };
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      state.hoverPt = { x, y };
+      state.hoveredIdx = Math.round(xToIdxFloat(x));
+
+      if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x, y });
+
+      if (gestureMode === "pinch" && pointers.size === 2 && pinchDist0) {
+        const pts = Array.from(pointers.values());
+        const dNow = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        state.barSpacing = Math.max(4, Math.min(48, pinchSpacing0 * (dNow / pinchDist0)));
+        const dyPinch = Math.abs(pts[1].y - pts[0].y);
+        state.priceZoom = Math.max(0.25, Math.min(6.0, 0.65 + dyPinch / 180));
+        return;
+      }
+
+      if (gestureMode === "scaleY" && lastPt) {
+        const dy = y - lastPt.y;
+        state.priceZoom = Math.max(0.25, Math.min(6.0, state.priceZoom * (1 - dy * 0.0065)));
+        lastPt = { x, y };
+        return;
+      }
+
+      if (gestureMode === "scaleX" && lastPt) {
+        const dx = x - lastPt.x;
+        state.barSpacing = Math.max(4, Math.min(48, state.barSpacing * (1 - dx * 0.0055)));
+        lastPt = { x, y };
+        return;
+      }
+
+      if (gestureMode === "create" && state.draftObj) {
+        const rawP2 = snapPoint(x, y);
+        state.draftObj.p2 = state.draftObj.type === "trendline"
+          ? applyStraightLineConstraint(state.draftObj.p1, rawP2, x, y)
+          : rawP2;
+        return;
+      }
+
+      if (gestureMode === "edit" && state.selectedId && state.dragOrigObj) {
+        const d = (state.drawingsBySymbol[state.symbol] || []).find((item) => item.id === state.selectedId);
+        if (!d) return;
+        const pt = snapPoint(x, y);
+
+        if (state.dragHandle === "p1") {
+          d.p1 = d.type === "trendline" ? applyStraightLineConstraint(d.p2, pt, x, y) : pt;
+        } else if (state.dragHandle === "p2") {
+          d.p2 = d.type === "trendline" ? applyStraightLineConstraint(d.p1, pt, x, y) : pt;
+        } else if (state.dragHandle === "tp") {
+          d.tpPrice = pt.price;
+        } else if (state.dragHandle === "sl") {
+          d.slPrice = pt.price;
+        } else if (state.dragHandle === "move" && state.dragStartPt) {
+          const orig = state.dragOrigObj;
+          const dxPx = x - state.dragStartPt.x;
+          const dyPx = y - state.dragStartPt.y;
+          const stepSec = TF_SEC[state.timeframe] || 900;
+          const dt = Math.round((dxPx / state.barSpacing) * stepSec);
+          const { min, max } = getPriceBounds();
+          const { plotH } = getDims();
+          const dp = -(dyPx / (plotH || 1)) * (max - min);
+
+          if (orig.p1) d.p1 = { time: orig.p1.time + dt, price: orig.p1.price + dp };
+          if (orig.p2) d.p2 = { time: orig.p2.time + dt, price: orig.p2.price + dp };
+          if (orig.tpPrice !== undefined) d.tpPrice = orig.tpPrice + dp;
+          if (orig.slPrice !== undefined) d.slPrice = orig.slPrice + dp;
+        }
+        return;
+      }
+
+      if (gestureMode === "pan2d" && lastPt) {
+        const dx = x - lastPt.x;
+        const dy = y - lastPt.y;
+        state.rightOffsetBars += dx / state.barSpacing;
+        if (state.freePan2D) {
+          const { min, max } = getPriceBounds();
+          const { plotH } = getDims();
+          state.pricePanOffset += (dy / (plotH || 1)) * (max - min);
+        }
+        lastPt = { x, y };
+      }
+    });
+
+    canvas.addEventListener("pointerup", (e) => {
+      pointers.delete(e.pointerId);
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      if (gestureMode === "create" && state.draftObj) {
+        state.drawingsBySymbol[state.symbol].push(state.draftObj);
+        state.selectedId = state.draftObj.id;
+        state.draftObj = null;
+        state.snapLabel = null;
+        selectTool("cursor");
+        queueSave();
+      } else if (gestureMode === "edit") {
+        state.snapLabel = null;
+        queueSave();
+      }
+
+      if (
+        gestureMode === "pan2d" && (Math.hypot(x - (downPt?.x ?? x), y - (downPt?.y ?? y)) >= 6)
+      ) queueSave();
+
+      if (gestureMode === "pan2d" && downPt && Math.hypot(x - downPt.x, y - downPt.y) >= 6) queueSave();
+
+      if (
+        gestureMode === "pan2d" &&
+        downPt &&
+        Math.hypot(x - downPt.x, y - downPt.y) < 6 &&
+        Date.now() - downTime < 260
+      ) {
+        const vis = getActiveCandles();
+        const idx = Math.round(xToIdxFloat(x));
+        if (idx >= 0 && idx < vis.length) {
+          showCandleDetails(vis[idx]);
+        }
+      }
+
+      if (pointers.size === 0) {
+        gestureMode = null;
+        pinchDist0 = null;
+        state.dragHandle = null;
+        state.dragOrigObj = null;
+        state.snapLabel = null;
+      }
+    });
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        state.barSpacing = Math.max(4, Math.min(48, state.barSpacing * (e.deltaY < 0 ? 1.08 : 0.92)));
+      } else {
+        state.rightOffsetBars -= e.deltaX / state.barSpacing;
+      }
+    }, { passive: false });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Shift") state.shiftDown = true;
+      const tag = document.activeElement?.tagName;
+      if ((e.key === "Backspace" || e.key === "Delete") && state.selectedId && tag !== "INPUT" && tag !== "TEXTAREA") {
+        deleteSelected();
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "Shift") {
+        state.shiftDown = false;
+        state.snapLabel = null;
+      }
+    });
+
+    // ---------------------------------------------------------------------
+    // 7. TOOLBAR, DRAWERS, EMAIL AUTH & CLOUD SETUP HANDLERS
+    // ---------------------------------------------------------------------
+    function selectTool(tool) {
+      state.activeTool = tool;
+      document.querySelectorAll(".tool-pill").forEach((b) => {
+        const isSel = b.dataset.tool === tool;
+        if (isSel) {
+          b.style.background = "var(--sky-solid)";
+          b.style.color = "#FFFFFF";
+        } else {
+          if (b.dataset.tool === "trendline") { b.style.background = "var(--sky-bg)"; b.style.color = "var(--sky-ink)"; }
+          else if (b.dataset.tool === "hline") { b.style.background = "var(--mint-bg)"; b.style.color = "var(--mint-ink)"; }
+          else if (b.dataset.tool === "vline") { b.style.background = "var(--lavender-bg)"; b.style.color = "var(--lavender-ink)"; }
+          else if (b.dataset.tool === "rect") { b.style.background = "var(--sunny-bg)"; b.style.color = "var(--sunny-ink)"; }
+          else if (b.dataset.tool === "long") { b.style.background = "var(--mint-bg)"; b.style.color = "var(--mint-ink)"; }
+          else if (b.dataset.tool === "short") { b.style.background = "var(--coral-bg)"; b.style.color = "var(--coral-ink)"; }
+          else { b.style.background = "var(--bg-soft)"; b.style.color = "var(--ink-main)"; }
+        }
+      });
+    }
+
+    document.querySelectorAll(".tool-pill").forEach((b) => {
+      b.addEventListener("click", () => selectTool(b.dataset.tool));
+    });
+
+    document.querySelectorAll(".col-dot").forEach((dot) => {
+      dot.addEventListener("click", () => {
+        state.activeColor = dot.dataset.col;
+        const d = (state.drawingsBySymbol[state.symbol] || []).find((x) => x.id === state.selectedId);
+        if (d) { d.color = state.activeColor; queueSave(); }
+        toast("เปลี่ยนสีเส้นแล้ว");
+      });
+    });
+
+    function syncOrthoUI() {
+      const btn = document.getElementById("btnOrthoLock");
+      if (state.orthoLock) {
+        btn.style.background = "var(--sky-solid)";
+        btn.style.color = "#FFFFFF";
+      } else {
+        btn.style.background = "var(--sky-bg)";
+        btn.style.color = "var(--sky-ink)";
+      }
+    }
+
+    document.getElementById("btnOrthoLock").addEventListener("click", () => {
+      state.orthoLock = !state.orthoLock;
+      syncOrthoUI();
+      queueSave();
+      toast(state.orthoLock ? "เปิดล็อกเส้นตรง 0° / 45° / 90°" : "ปิดล็อกเส้นตรง (ยังช่วยปรับตรงอัตโนมัติ)");
+    });
+
+    document.getElementById("btnFlatLine").addEventListener("click", () => {
+      const d = (state.drawingsBySymbol[state.symbol] || []).find((x) => x.id === state.selectedId);
+      if (d && d.p1 && d.p2) {
+        d.p2.price = d.p1.price;
+        queueSave();
+        toast(`ปรับเส้นตรงแนวนอน 0° (${fmtPrice(d.p1.price)})`);
+      } else {
+        toast("เลือกเส้นก่อนแล้วกด — 0°");
+      }
+    });
+
+    document.getElementById("btnMagnet").addEventListener("click", (e) => {
+      state.magnet = !state.magnet;
+      const b = e.currentTarget;
+      b.style.background = state.magnet ? "var(--mint-solid)" : "var(--bg-soft)";
+      b.style.color = state.magnet ? "#FFFFFF" : "var(--ink-sub)";
+      queueSave();
+      toast(state.magnet ? "เปิดดูดปลายเส้นเข้ากับแท่งเทียน" : "ปิดดูดปลายเส้น");
+    });
+
+    function syncFreePanUI() {
+      const b = document.getElementById("btnFreePan");
+      if (!b) return;
+      b.setAttribute("aria-pressed", String(state.freePan2D));
+      b.style.background = state.freePan2D ? "var(--lavender-bg)" : "var(--bg-soft)";
+      b.style.color = state.freePan2D ? "var(--lavender-ink)" : "var(--ink-sub)";
+    }
+
+    function applyTheme(theme) {
+      const allowed = ["daylight", "batman", "kitty", "naga"];
+      state.theme = allowed.includes(theme) ? theme : "daylight";
+      document.documentElement.dataset.theme = state.theme;
+      const picker = document.getElementById("themePicker");
+      if (picker) picker.value = state.theme;
+    }
+
+    document.getElementById("themePicker").addEventListener("change", (e) => {
+      applyTheme(e.target.value);
+      queueSave();
+    });
+
+    document.getElementById("btnFreePan").addEventListener("click", () => {
+      state.freePan2D = !state.freePan2D;
+      syncFreePanUI();
+      queueSave();
+      toast(state.freePan2D ? "เปิดเลื่อนอิสระ 2 แกน" : "ปิดการเลื่อนแกนราคา");
+    });
+
+    function deleteSelected() {
+      if (!state.selectedId) return;
+      state.drawingsBySymbol[state.symbol] = (state.drawingsBySymbol[state.symbol] || []).filter((x) => x.id !== state.selectedId);
+      state.selectedId = null;
+      queueSave();
+      toast("ลบเส้นที่เลือกแล้ว");
+    }
+
+    document.getElementById("delSelectedBtn").addEventListener("click", deleteSelected);
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      const arr = state.drawingsBySymbol[state.symbol] || [];
+      if (arr.length) {
+        arr.pop();
+        state.selectedId = null;
+        queueSave();
+        toast("ย้อนกลับเส้นล่าสุดแล้ว");
+      }
+    });
+
+    document.querySelectorAll(".sym-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        state.symbol = b.dataset.symbol;
+        state.selectedId = null;
+        syncSymbolUI();
+        queueSave();
+        await fetchMarketCandles();
+      });
+    });
+
+    function syncSymbolUI() {
+      document.querySelectorAll(".sym-btn").forEach((b) => {
+        const active = b.dataset.symbol === state.symbol;
+        b.style.background = active ? "var(--mint-solid)" : "transparent";
+        b.style.color = active ? "#FFFFFF" : "var(--ink-sub)";
+      });
+    }
+
+    document.querySelectorAll(".tf-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        state.timeframe = b.dataset.tf;
+        syncTfUI();
+        queueSave();
+        await fetchMarketCandles();
+      });
+    });
+
+    function syncTfUI() {
+      document.querySelectorAll(".tf-btn").forEach((b) => {
+        const active = b.dataset.tf === state.timeframe;
+        b.style.background = active ? "var(--sunny-bg)" : "transparent";
+        b.style.color = active ? "var(--sunny-ink)" : "var(--ink-sub)";
+        b.style.border = active ? "1.5px solid #FCD34D" : "1.5px solid transparent";
+      });
+    }
+
+    document.getElementById("btnCalibrate").addEventListener("click", async () => {
+      toast("กำลังซิงค์ราคาล่าสุด...");
+      await fetchMarketCandles();
+    });
+
+    document.getElementById("offsetInput").addEventListener("change", async (e) => {
+      state.offsets[state.symbol] = parseFloat(e.target.value) || 0;
+      queueSave();
+      await fetchMarketCandles();
+    });
+
+    // Bar Replay
+    document.getElementById("btnReplay").addEventListener("click", () => {
+      state.replay.active = !state.replay.active;
+      const bar = document.getElementById("replayBar");
+      if (state.replay.active) {
+        bar.classList.remove("hidden");
+        state.replay.cutIdx = Math.max(10, state.candles.length - 25);
+        toast("เปิดโหมด Bar Replay แล้ว");
+      } else {
+        stopReplay();
+      }
+    });
+
+    function stopReplay() {
+      clearInterval(state.replay.timer);
+      state.replay.timer = null;
+      state.replay.active = false;
+      state.replay.cutting = false;
+      state.replay.cutIdx = null;
+      document.getElementById("replayBar").classList.add("hidden");
+    }
+
+    document.getElementById("repCutBtn").addEventListener("click", () => {
+      state.replay.cutting = true;
+      toast("แตะแท่งเทียนบนกราฟเพื่อเลือกจุดเริ่มต้น");
+    });
+    document.getElementById("repPrevBtn").addEventListener("click", () => {
+      if (state.replay.cutIdx > 5) state.replay.cutIdx--;
+    });
+    document.getElementById("repNextBtn").addEventListener("click", () => {
+      if (state.replay.cutIdx < state.candles.length - 1) state.replay.cutIdx++;
+    });
+    document.getElementById("repPlayBtn").addEventListener("click", (e) => {
+      if (state.replay.timer) {
+        clearInterval(state.replay.timer);
+        state.replay.timer = null;
+        e.currentTarget.textContent = "▶ เล่น";
+      } else {
+        e.currentTarget.textContent = "⏸ หยุด";
+        state.replay.timer = setInterval(() => {
+          if (state.replay.cutIdx < state.candles.length - 1) {
+            state.replay.cutIdx++;
+          } else {
+            clearInterval(state.replay.timer);
+            state.replay.timer = null;
+            document.getElementById("repPlayBtn").textContent = "▶ เล่น";
+          }
+        }, Number(document.getElementById("repSpeed").value));
+      }
+    });
+    document.getElementById("repExitBtn").addEventListener("click", stopReplay);
+
+    // Alerts
+    function evaluateAlerts(px) {
+      const list = state.alertsBySymbol[state.symbol] || [];
+      let changed = false;
+      list.forEach((al) => {
+        if (!al.active) return;
+        if (Math.abs(px - al.price) / (al.price || 1) < 0.00025) {
+          al.active = false;
+          changed = true;
+          const line = `${state.symbol} ถึง ${fmtPrice(al.price)} (${fmtTime(Math.floor(Date.now() / 1000))})`;
+          state.alertHistory.unshift(line);
+          toast(`🔔 แจ้งเตือน: ${line}`);
+        }
+      });
+      if (changed) {
+        renderAlertsDrawer();
+        queueSave();
+      }
+    }
+
+    function renderAlertsDrawer() {
+      const list = state.alertsBySymbol[state.symbol] || [];
+      const activeCnt = list.filter((x) => x.active).length;
+      const badge = document.getElementById("alertBadge");
+      if (activeCnt > 0) {
+        badge.textContent = activeCnt;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      document.getElementById("alertsListBox").innerHTML = list.length
+        ? list.map((a) => `
+            <div class="flex items-center justify-between px-3 py-1.5 rounded-2xl" style="background: var(--bg-soft);">
+              <span class="font-mono-num font-bold">${fmtPrice(a.price)}</span>
+              <span class="text-[10px] font-bold" style="color: ${a.active ? "var(--mint-ink)" : "var(--ink-muted)"};">${a.active ? "รอแตะ" : "ถึงแล้ว"}</span>
+            </div>
+          `).join("")
+        : `<div class="text-[11px]" style="color: var(--ink-muted);">ยังไม่มีการแจ้งเตือนใน ${state.symbol}</div>`;
+
+      document.getElementById("alertsLogBox").innerHTML = state.alertHistory.slice(0, 10).map((h) => `<div>• ${h}</div>`).join("");
+    }
+
+    document.getElementById("addAlertBtn").addEventListener("click", () => {
+      const v = parseFloat(document.getElementById("alertPriceInput").value);
+      if (!isNaN(v) && v > 0) {
+        state.alertsBySymbol[state.symbol].push({ id: genId(), price: v, active: true });
+        document.getElementById("alertPriceInput").value = "";
+        renderAlertsDrawer();
+        queueSave();
+        toast(`ตั้งแจ้งเตือนที่ ${fmtPrice(v)}`);
+      }
+    });
+
+    // Candle Inspector
+    function showCandleDetails(c) {
+      const card = document.getElementById("candleCard");
+      const body = document.getElementById("candleCardBody");
+      let flowHtml = "";
+      if (state.symbol === "BTCUSD") {
+        const delta = (c.buyVol || 0) - (c.sellVol || 0);
+        flowHtml = `
+          <div class="pt-1.5 mt-1.5 flex justify-between" style="border-top: 1px solid var(--border-joy); color: var(--mint-ink);"><span>Taker Buy (จริง)</span><strong>${(c.buyVol || 0).toFixed(2)} BTC</strong></div>
+          <div class="flex justify-between" style="color: var(--coral-ink);"><span>Taker Sell (จริง)</span><strong>${(c.sellVol || 0).toFixed(2)} BTC</strong></div>
+          <div class="flex justify-between"><span>Net Delta</span><strong style="color: ${delta >= 0 ? "var(--mint-ink)" : "var(--coral-ink)"};">${delta >= 0 ? "+" : ""}${delta.toFixed(2)} BTC</strong></div>
+        `;
+      }
+      body.innerHTML = `
+        <div class="flex justify-between"><span>เวลา</span><strong>${fmtTime(c.time, true)}</strong></div>
+        <div class="flex justify-between"><span>Open</span><strong>${fmtPrice(c.open)}</strong></div>
+        <div class="flex justify-between"><span>High</span><strong>${fmtPrice(c.high)}</strong></div>
+        <div class="flex justify-between"><span>Low</span><strong>${fmtPrice(c.low)}</strong></div>
+        <div class="flex justify-between"><span>Close</span><strong>${fmtPrice(c.close)}</strong></div>
+        ${flowHtml}
+      `;
+      card.classList.remove("hidden");
+    }
+
+    document.getElementById("closeCandleCard").addEventListener("click", () => {
+      document.getElementById("candleCard").classList.add("hidden");
+    });
+
+    // Drawers & Sync Tabs
+    const drawers = ["layersDrawer", "alertsDrawer", "syncDrawer"];
+    const backdrop = document.getElementById("drawerBackdrop");
+
+    function openDrawer(id) {
+      drawers.forEach((d) => document.getElementById(d).classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      backdrop.classList.remove("hidden");
+      if (id === "alertsDrawer") renderAlertsDrawer();
+    }
+
+    function hideDrawers() {
+      drawers.forEach((d) => document.getElementById(d).classList.add("hidden"));
+      backdrop.classList.add("hidden");
+    }
+
+    backdrop.addEventListener("click", hideDrawers);
+    document.querySelectorAll(".close-drawer").forEach((b) => b.addEventListener("click", hideDrawers));
+
+    document.getElementById("btnLayers").addEventListener("click", () => openDrawer("layersDrawer"));
+    document.getElementById("btnAlerts").addEventListener("click", () => openDrawer("alertsDrawer"));
+    document.getElementById("btnSyncBackup").addEventListener("click", () => openDrawer("syncDrawer"));
+
+    function switchSyncTab(tabName) {
+      document.querySelectorAll(".sync-tab").forEach((b) => {
+        const active = b.dataset.synctab === tabName;
+        b.style.background = active ? "var(--sky-solid)" : "transparent";
+        b.style.color = active ? "#FFFFFF" : "var(--ink-sub)";
+      });
+      document.getElementById("syncPanelAuth").classList.toggle("hidden", tabName !== "auth");
+      document.getElementById("syncPanelCloud").classList.toggle("hidden", tabName !== "cloud");
+      document.getElementById("syncPanelBackup").classList.toggle("hidden", tabName !== "backup");
+    }
+
+    document.querySelectorAll(".sync-tab").forEach((b) => {
+      b.addEventListener("click", () => switchSyncTab(b.dataset.synctab));
+    });
+    document.getElementById("goCloudSetupBtn").addEventListener("click", () => switchSyncTab("cloud"));
+
+    // Layer Checkboxes
+    [
+      ["optFootprint", "footprint"],
+      ["optSessions", "sessions"],
+      ["optLevels", "levels"],
+      ["optFvg", "fvg"],
+      ["optEma", "ema"],
+      ["optPatterns", "patterns"]
+    ].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("change", (e) => {
+        state.layers[key] = e.target.checked;
+        queueSave();
+      });
+    });
+
+    // Email Auth Mode Toggle (Sign In vs Sign Up)
+    function setAuthMode(signUp) {
+      isSignUpMode = signUp;
+      const inBtn = document.getElementById("modeSignInBtn");
+      const upBtn = document.getElementById("modeSignUpBtn");
+      const subBtn = document.getElementById("authSubmitBtn");
+
+      if (signUp) {
+        upBtn.style.background = "var(--sky-bg)";
+        upBtn.style.color = "var(--sky-ink)";
+        upBtn.style.border = "1.5px solid #7DD3FC";
+        inBtn.style.background = "var(--bg-soft)";
+        inBtn.style.color = "var(--ink-sub)";
+        inBtn.style.border = "1.5px solid var(--border-joy)";
+        subBtn.textContent = "สมัครสมาชิกด้วยอีเมล";
+      } else {
+        inBtn.style.background = "var(--sky-bg)";
+        inBtn.style.color = "var(--sky-ink)";
+        inBtn.style.border = "1.5px solid #7DD3FC";
+        upBtn.style.background = "var(--bg-soft)";
+        upBtn.style.color = "var(--ink-sub)";
+        upBtn.style.border = "1.5px solid var(--border-joy)";
+        subBtn.textContent = "เข้าสู่ระบบด้วยอีเมล";
+      }
+      document.getElementById("authErrorMsg").classList.add("hidden");
+    }
+
+    document.getElementById("modeSignInBtn").addEventListener("click", () => setAuthMode(false));
+    document.getElementById("modeSignUpBtn").addEventListener("click", () => setAuthMode(true));
+
+    function showAuthErr(msg) {
+      const el = document.getElementById("authErrorMsg");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    // Email Login / Register Submit
+    document.getElementById("authSubmitBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("authPasswordInput").value;
+      document.getElementById("authErrorMsg").classList.add("hidden");
+
+      if (!email || !email.includes("@")) return showAuthErr("กรุณากรอกอีเมลให้ถูกต้อง");
+      if (pass.length < 6) return showAuthErr("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+
+      try {
+        if (isSignUpMode) {
+          const { data, error } = await supabase.auth.signUp({ email, password: pass, options: { emailRedirectTo: window.location.origin } });
+          if (error) throw error;
+          document.getElementById("authPasswordInput").value = "";
+          if (!data.session) {
+            toast("สมัครแล้ว กรุณายืนยันอีเมลจากกล่องจดหมายก่อนเข้าสู่ระบบ");
+          } else {
+            state.profileEmail = data.user?.email || email;
+            await persistNow();
+            syncAuthUI();
+            toast(`สมัครสมาชิก ${email} สำเร็จ!`);
+          }
+        } else {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
+          if (error) throw error;
+          state.profileEmail = data.user?.email || email;
+          document.getElementById("authPasswordInput").value = "";
+          const saved = await loadLocalWorkspace(`${STORAGE_KEY}_${email}`);
+          if (saved) applyWorkspaceSnapshot(saved);
+          await attachCloudRealtimeListener(data.user.id);
+          await persistNow();
+          syncAuthUI();
+          toast(`เข้าสู่ระบบ ${email} สำเร็จ!`);
+        }
+      } catch (err) {
+        const message = err?.message || "ไม่สามารถเข้าสู่ระบบได้";
+        showAuthErr(message.includes("already registered") ? "อีเมลนี้มีบัญชีแล้ว กรุณาเข้าสู่ระบบ" : message);
+      }
+      return;
+    });
+
+    document.getElementById("authResetBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
+      if (!email || !email.includes("@")) return showAuthErr("กรอกอีเมลก่อนกดลืมรหัสผ่าน");
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+      if (error) showAuthErr(error.message);
+      else toast(`ส่งลิงก์รีเซ็ตรหัสผ่านไปที่ ${email} แล้ว`);
+    });
+
+    document.getElementById("authLogoutBtn").addEventListener("click", async () => {
+      const { error } = await supabase.auth.signOut();
+      if (error) showAuthErr(error.message);
+      state.profileEmail = "";
+      lsRemove(LOCAL_SESSION_KEY);
+      syncAuthUI();
+      toast("ออกจากระบบแล้ว");
+    });
+
+    document.getElementById("forceSyncNowBtn").addEventListener("click", async () => {
+      if (cloudUser) {
+        const { data, error } = await supabase.from("apex_user_workspaces").select("payload").eq("user_id", cloudUser.id).maybeSingle();
+        if (error) return toast("ซิงค์ไม่สำเร็จ: " + error.message);
+        if (data?.payload) {
+          const remote = typeof data.payload === "string" ? JSON.parse(data.payload) : data.payload;
+          if ((remote.savedAt || 0) > (state.lastSavedAt || 0)) await mergeRemoteWorkspace(remote);
+          else await persistNow();
+        } else await persistNow();
+      }
+      toast("ซิงค์ข้อมูลเรียบร้อยแล้ว");
+    });
+
+    // Cross-Device Sync Code (Base64 URL-Safe Snapshot)
+    document.getElementById("copySyncCodeBtn").addEventListener("click", async () => {
+      const snap = buildWorkspaceSnapshot();
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(snap))));
+      const box = document.getElementById("syncCodeBox");
+      box.value = code;
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch (_) {
+        box.select();
+        document.execCommand("copy");
+      }
+      toast("คัดลอก Sync Code แล้ว นำไปวางอีกเครื่องได้เลย");
+    });
+
+    document.getElementById("pasteSyncCodeBtn").addEventListener("click", async () => {
+      const raw = document.getElementById("syncCodeBox").value.trim();
+      if (!raw) return toast("กรุณาวาง Sync Code ก่อน");
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(raw)));
+        const data = JSON.parse(jsonStr);
+        applyWorkspaceSnapshot(data);
+        await persistNow();
+        await fetchMarketCandles();
+        toast("นำเข้าข้อมูลจาก Sync Code สำเร็จ!");
+      } catch (_) {
+        toast("Sync Code ไม่ถูกต้อง");
+      }
+    });
+
+    // JSON Export / Import / PNG / Wipe
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(buildWorkspaceSnapshot(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `APEX_BACKUP_${state.symbol}_${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("ส่งออกไฟล์ Backup .JSON แล้ว");
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        applyWorkspaceSnapshot(data);
+        await persistNow();
+        await fetchMarketCandles();
+        toast("นำเข้าข้อมูลจากไฟล์สำรองเรียบร้อย");
+      } catch (_) {
+        toast("ไฟล์สำรองไม่ถูกต้อง");
+      }
+      e.target.value = "";
+    });
+
+    document.getElementById("shotPngBtn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.download = `APEX_${state.symbol}_${state.timeframe}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      toast("บันทึกรูปกราฟ PNG แล้ว");
+    });
+
+    document.getElementById("wipeSymbolBtn").addEventListener("click", () => {
+      state.drawingsBySymbol[state.symbol] = [];
+      state.selectedId = null;
+      queueSave();
+      hideDrawers();
+      toast(`ล้างเส้นวาดทั้งหมดของ ${state.symbol} แล้ว`);
+    });
+
+    // Live Clock
+    setInterval(() => {
+      document.getElementById("clockText").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
+    }, 1000);
+
+    // ---------------------------------------------------------------------
+    // 8. BOOT SEQUENCE (IMMEDIATE CHART, RESTORE CLOUD/LOCAL SESSION)
+    // ---------------------------------------------------------------------
+    window.onload = async () => {
+      requestAnimationFrame(drawLoop);
+
+      // Connect to Supabase Auth; the local workspace remains available as backup.
+      let cloudReady = false;
+      try { cloudReady = await initCloudFromSavedConfig(); } catch (err) { console.warn("Supabase auth unavailable", err); }
+
+      // Restore a legacy local-only email label only when no Supabase session exists.
+      if (!cloudReady || !cloudUser) state.profileEmail = "";
+
+      // 3. Load saved workspace
+      const saved = await loadLocalWorkspace();
+      if (saved) {
+        applyWorkspaceSnapshot(saved);
+      }
+
+      syncSymbolUI();
+      syncTfUI();
+      syncOrthoUI();
+      applyTheme(state.theme);
+      syncFreePanUI();
+      syncAuthUI();
+      renderAlertsDrawer();
+      await fetchMarketCandles();
+      await persistNow();
+    };
+  </script>
+</body>
+</html>
