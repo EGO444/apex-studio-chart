@@ -16,9 +16,9 @@ The app connects to the APEX Studio Supabase project using its browser-safe publ
 - **GC=F:** real Gold Futures OHLC from Yahoo Finance (delayed). This is futures data, not XAU/USD spot.
 - **^NDX:** real Nasdaq 100 index OHLC from Yahoo Finance (delayed); it is not a US100 CFD or futures contract.
 - **4h candles** for Yahoo instruments are aggregated from real 60-minute bars.
-- If an OHLC feed is unavailable, the chart shows no candles and retries. It does not generate substitute prices. Yahoo’s browser feed uses a public CORS proxy and may be delayed, throttled, or unavailable.
+- If an OHLC feed is unavailable, the chart shows no candles and retries. It does not generate substitute prices. Yahoo’s browser feed uses the public `proxy.cors.dev` GET proxy and may be delayed, rate-limited, or unavailable.
 
-Chart background, bullish/bearish candle colors, and grid color are customizable and stored with the workspace. JSON backups remain available for manual recovery.
+Chart background, bullish/bearish candle colors, and grid color are customizable and stored with the workspace. The menus and tool panels use a Liquid Glass treatment. Select a drawing and use **Aa** to add or edit its label, font size, label position, font color, object color, and line width. JSON backups remain available for manual recovery.
 
 ## Google account picker
 
