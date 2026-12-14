@@ -1003,6 +1003,22 @@
               }
             } catch (_) {}
           }, 4000);
+        } else if (!closed && sym === "US100") {
+          pollTimer = setInterval(async () => {
+            try {
+              const r = await fetch("https://corsproxy.io/?https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?interval=1m&range=1d");
+              const j = await r.json();
+              const px = j?.chart?.result?.[0]?.meta?.regularMarketPrice;
+              if (px && state.symbol === "US100" && state.candles.length) {
+                const p = parseFloat(px) + Number(state.offsets.US100 || 0);
+                const last = state.candles[state.candles.length - 1];
+                last.close = p;
+                last.high = Math.max(last.high, p);
+                last.low = Math.min(last.low, p);
+                evaluateAlerts(p);
+              }
+            } catch (_) {}
+          }, 15000);
         }
       }
     }
@@ -2662,18 +2678,13 @@
     window.onload = async () => {
       requestAnimationFrame(drawLoop);
 
-      // Connect to Supabase Auth; the local workspace remains available as backup.
-      let cloudReady = false;
-      try { cloudReady = await initCloudFromSavedConfig(); } catch (err) { console.warn("Supabase auth unavailable", err); }
-
-      // Restore a legacy local-only email label only when no Supabase session exists.
-      if (!cloudReady || !cloudUser) state.profileEmail = "";
-
-      // 3. Load saved workspace
+      // Restore the local workspace first, so Cloud merge never races and overwrites it.
       const saved = await loadLocalWorkspace();
-      if (saved) {
-        applyWorkspaceSnapshot(saved);
-      }
+      if (saved) applyWorkspaceSnapshot(saved);
+
+      // Connect to Supabase Auth only after local recovery is loaded.
+      try { await initCloudFromSavedConfig(); } catch (err) { console.warn("Supabase auth unavailable", err); }
+      if (!cloudUser) state.profileEmail = "";
 
       syncSymbolUI();
       syncTfUI();
