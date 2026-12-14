@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>APEX STUDIO — Black & Gold Luxury Charting</title>
+  <title>APEX STUDIO — TradingView Style Charting</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,6 +53,8 @@
     }
 
     :root[data-theme="luxury"] { --bg-canvas:#0B0A08; --bg-surface:#13110D; --bg-soft:#1B1811; --border-joy:#40351F; --border-strong:#6F5A2D; --ink-main:#F2E8CC; --ink-sub:#C3B58E; --ink-muted:#918365; --mint-bg:#1B2A22; --mint-ink:#83C79C; --mint-solid:#3C9A67; --coral-bg:#321D1A; --coral-ink:#E7A297; --coral-solid:#C95C4D; --sky-bg:#2A2418; --sky-ink:#D8BD75; --sky-solid:#B89443; --sunny-bg:#302613; --sunny-ink:#E8CB7A; --sunny-solid:#C9A34C; --lavender-bg:#282216; --lavender-ink:#D8BD75; --lavender-solid:#B89443; --chart-bg:#0B0A08; --chart-grid:rgba(201,163,76,.13); --chart-axis-bg:#13110D; --chart-axis-line:#40351F; --chart-text:#C3B58E; --chart-crosshair:rgba(218,187,110,.5); --chart-bull:#5BB783; --chart-bear:#D96B60; --chart-bull-fill:#1A2A21; --chart-bear-fill:#321D1A; --chart-price-tag:#A9853A; --chart-hover-tag:#8D7138; }
+
+    :root[data-theme="tradingview"] { --bg-canvas:#131722; --bg-surface:#131722; --bg-soft:#1E222D; --border-joy:#2A2E39; --border-strong:#434651; --ink-main:#D1D4DC; --ink-sub:#B2B5BE; --ink-muted:#787B86; --mint-bg:#142A27; --mint-ink:#26A69A; --mint-solid:#26A69A; --coral-bg:#301E24; --coral-ink:#EF5350; --coral-solid:#EF5350; --sky-bg:#1B2B4B; --sky-ink:#8BB4F8; --sky-solid:#2962FF; --sunny-bg:#302A1E; --sunny-ink:#F0B90B; --sunny-solid:#F0B90B; --lavender-bg:#292539; --lavender-ink:#B39DDB; --lavender-solid:#7E57C2; --chart-bg:#131722; --chart-grid:rgba(42,46,57,.72); --chart-axis-bg:#131722; --chart-axis-line:#2A2E39; --chart-text:#B2B5BE; --chart-crosshair:rgba(209,212,220,.48); --chart-bull:#26A69A; --chart-bear:#EF5350; --chart-bull-fill:#26A69A; --chart-bear-fill:#EF5350; --chart-price-tag:#26A69A; --chart-hover-tag:#2962FF; }
 
     :root[data-theme="batman"] { --chart-bg:#101522; --chart-grid:rgba(128,207,255,.12); --chart-axis-bg:#1A2232; --chart-axis-line:#39465E; --chart-text:#B3BED1; --chart-crosshair:rgba(244,246,251,.35); --chart-bull:#7EE0BB; --chart-bear:#FF9BA5; --chart-bull-fill:#173C36; --chart-bear-fill:#4B2932; --bg-canvas:#101522; --bg-surface:#1A2232; --bg-soft:#252F43; --border-joy:#39465E; --border-strong:#566783; --ink-main:#F4F6FB; --ink-sub:#B3BED1; --ink-muted:#8290A8; --mint-bg:#173C36; --mint-ink:#7EE0BB; --mint-solid:#19A985; --coral-bg:#4B2932; --coral-ink:#FF9BA5; --coral-solid:#EF5367; --sky-bg:#1C3449; --sky-ink:#80CFFF; --sky-solid:#2499D2; --sunny-bg:#44391B; --sunny-ink:#FFD66B; --sunny-solid:#E6A81E; --lavender-bg:#30294A; --lavender-ink:#C5B4FF; --lavender-solid:#8B72E8; }
     :root[data-theme="kitty"] { --chart-bg:#FFFFFF; --chart-grid:rgba(221,143,180,.18); --chart-axis-bg:#FFFFFF; --chart-axis-line:#F4CFE0; --chart-text:#805A70; --chart-crosshair:rgba(71,43,59,.35); --chart-bull:#38A96B; --chart-bear:#E85079; --chart-bull-fill:#E2F8EB; --chart-bear-fill:#FFE4EC; --bg-canvas:#FFF6FA; --bg-surface:#FFFFFF; --bg-soft:#FFF0F6; --border-joy:#F4CFE0; --border-strong:#E9AFCB; --ink-main:#472B3B; --ink-sub:#805A70; --ink-muted:#B18CA2; --mint-bg:#E2F8EB; --mint-ink:#26724B; --mint-solid:#38A96B; --coral-bg:#FFE4EC; --coral-ink:#B93360; --coral-solid:#E85079; --sky-bg:#E6F5FF; --sky-ink:#286B91; --sky-solid:#55A9D1; --sunny-bg:#FFF2CC; --sunny-ink:#8A5A00; --sunny-solid:#F1B83D; --lavender-bg:#F4E9FF; --lavender-ink:#70479A; --lavender-solid:#AA79D5; }
@@ -129,6 +131,9 @@
     #bottomDock .tool-pill[data-active="true"] { background:#b89443 !important; color:#111 !important; border-color:#d8bd75 !important; }
     #bottomDock .tool-pill[data-tool="long"] { color:#63c995 !important; }
     #bottomDock .tool-pill[data-tool="short"] { color:#e47f79 !important; }
+    :root[data-theme="tradingview"] #bottomDock .tool-pill[data-tool="cursor"], :root[data-theme="tradingview"] #bottomDock .tool-pill[data-active="true"] { background:#2962FF !important; color:#fff !important; border-color:#2962FF !important; }
+    :root[data-theme="tradingview"] #bottomDock .tool-pill[data-tool="long"] { color:#26A69A !important; }
+    :root[data-theme="tradingview"] #bottomDock .tool-pill[data-tool="short"] { color:#EF5350 !important; }
     #bottomDock .col-dot { width:13px; height:13px; }
     #bottomDock > div:first-child > div { padding:5px !important; display:flex !important; flex-wrap:wrap; justify-content:center; }
     #bottomDock #undoBtn, #bottomDock #delSelectedBtn { width:38px; height:34px; border-radius:8px !important; }
@@ -239,7 +244,7 @@
       <label class="flex items-center gap-1 px-2 py-1 rounded-xl text-[10px] font-bold shrink-0" style="background:var(--bg-soft);border:1px solid var(--border-joy);color:var(--ink-sub)" title="เปลี่ยนธีมสีกราฟ">
         <span>🎨</span><span class="hidden md:inline">ธีม</span>
         <select id="themePicker" aria-label="เลือกธีม" class="max-w-[92px] bg-transparent outline-none cursor-pointer" style="color:var(--ink-main);font-size:10px">
-          <option value="luxury">Luxury ดำทอง</option><option value="daylight">Daylight</option><option value="batman">Batman</option><option value="kitty">Kitty</option><option value="naga">พญานาค</option>
+          <option value="tradingview">TradingView มาตรฐาน</option><option value="luxury">Luxury ดำทอง</option><option value="daylight">Daylight</option><option value="batman">Batman</option><option value="kitty">Kitty</option><option value="naga">พญานาค</option>
         </select>
       </label>
 
@@ -626,7 +631,7 @@
       priceZoom: 1.0,
       pricePanOffset: 0,
       freePan2D: true,
-      theme: "luxury",
+      theme: "tradingview",
       magnet: false,
       orthoLock: false,
       shiftDown: false,
@@ -904,7 +909,7 @@
       if (Number.isFinite(saved.pricePanOffset)) state.pricePanOffset = saved.pricePanOffset;
       if (Number.isFinite(saved.rightOffsetBars)) state.rightOffsetBars = saved.rightOffsetBars;
       if (Number.isFinite(saved.barSpacing)) state.barSpacing = saved.barSpacing;
-      if (["luxury", "daylight", "batman", "kitty", "naga"].includes(saved.theme)) state.theme = saved.theme === "daylight" ? "luxury" : saved.theme;
+      if (["tradingview", "luxury", "daylight", "batman", "kitty", "naga"].includes(saved.theme)) state.theme = saved.theme === "luxury" ? "tradingview" : saved.theme;
       if (saved.layers) Object.assign(state.layers, saved.layers);
       state.layers.footprint = saved.candleMode ? saved.candleMode === "flow" : false;
       syncCandleModeUI();
@@ -2308,8 +2313,8 @@
     }
 
     function applyTheme(theme) {
-      const allowed = ["luxury", "daylight", "batman", "kitty", "naga"];
-      state.theme = allowed.includes(theme) ? theme : "luxury";
+      const allowed = ["tradingview", "luxury", "daylight", "batman", "kitty", "naga"];
+      state.theme = allowed.includes(theme) ? theme : "tradingview";
       document.documentElement.dataset.theme = state.theme;
       refreshChartPalette();
       const picker = document.getElementById("themePicker");
