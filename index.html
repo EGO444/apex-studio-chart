@@ -110,6 +110,10 @@
     .chart-style-popover { width:252px; padding:12px; border:1px solid var(--border-joy); border-radius:10px; background:var(--bg-surface); color:var(--ink-main); box-shadow:0 12px 36px rgba(0,0,0,.38); }
     .chart-style-popover label { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; color:var(--ink-sub); }
     .chart-style-popover input[type="color"] { width:40px; height:26px; padding:2px; border:1px solid var(--border-joy); border-radius:5px; background:var(--bg-soft); cursor:pointer; }
+    .drawing-style-popover { width:276px; max-height:calc(100% - 20px); overflow:auto; padding:12px; border:1px solid var(--border-joy); border-radius:12px; background:var(--bg-surface); color:var(--ink-main); box-shadow:0 12px 36px rgba(0,0,0,.38); }
+    .drawing-style-popover label { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:5px 0; color:var(--ink-sub); }
+    .drawing-style-popover input[type="text"], .drawing-style-popover input[type="number"], .drawing-style-popover select { min-width:0; width:132px; padding:5px 7px; border:1px solid var(--border-joy); border-radius:6px; background:var(--bg-soft); color:var(--ink-main); }
+    .drawing-style-popover input[type="color"] { width:38px; height:25px; padding:2px; border:1px solid var(--border-joy); border-radius:5px; background:var(--bg-soft); cursor:pointer; }
 
     :root[data-theme="luxury"] body { background: var(--bg-canvas); }
     :root[data-theme="luxury"] .joy-btn { box-shadow: 0 2px 10px rgba(0,0,0,.24); }
@@ -168,7 +172,7 @@
     }
 
     /* Liquid glass chrome for menus and tool panels; keep the price canvas untouched. */
-    #topBar, #subBar, #bottomDock, #replayBar, .pop-card, .chart-style-popover {
+    #topBar, #subBar, #bottomDock, #replayBar, .pop-card, .chart-style-popover, .drawing-style-popover {
       background-color: color-mix(in srgb, var(--bg-surface) 78%, transparent) !important;
       background-image: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.018)) !important;
       border-color: color-mix(in srgb, var(--ink-sub) 24%, transparent) !important;
@@ -187,7 +191,7 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 5px 16px rgba(0,0,0,.2) !important;
     }
     @supports not ((backdrop-filter: blur(1px))) {
-      #topBar, #subBar, #bottomDock, #replayBar, .pop-card, .chart-style-popover {
+      #topBar, #subBar, #bottomDock, #replayBar, .pop-card, .chart-style-popover, .drawing-style-popover {
         background-color: var(--bg-surface) !important;
       }
     }
@@ -366,6 +370,20 @@
       <button id="resetChartStyle" class="w-full mt-2 px-2 py-1.5 rounded-md cursor-pointer" style="background:var(--bg-soft);color:var(--ink-main)">คืนค่าสีตามธีม</button>
     </section>
 
+    <section id="drawingStylePanel" class="drawing-style-popover hidden absolute top-2 right-[84px] z-40 text-xs" aria-label="ปรับรูปแบบวัตถุที่วาด">
+      <div class="flex items-center justify-between mb-1 pb-2" style="border-bottom:1px solid var(--border-joy)">
+        <strong>รูปแบบวัตถุที่เลือก</strong>
+        <button id="closeDrawingStyle" class="cursor-pointer px-1" aria-label="ปิด">✕</button>
+      </div>
+      <div id="drawingStyleHint" class="mb-1 text-[10px]" style="color:var(--ink-muted)">เลือกเส้นหรือกล่องบนกราฟก่อน</div>
+      <label>ข้อความ <input id="drawingLabelInput" type="text" maxlength="120" placeholder="ใส่ข้อความกำกับ" /></label>
+      <label>ตำแหน่งข้อความ <select id="drawingLabelPosition"><option value="above">ด้านบน</option><option value="center">ตรงกลาง</option><option value="below">ด้านล่าง</option><option value="left">ด้านซ้าย</option><option value="right">ด้านขวา</option></select></label>
+      <label>ขนาดตัวอักษร <input id="drawingFontSize" type="number" min="8" max="36" step="1" value="12" /></label>
+      <label>สีตัวอักษร <input id="drawingTextColor" type="color" value="#FFFFFF" /></label>
+      <label>สีวัตถุ <input id="drawingItemColor" type="color" value="#2962FF" /></label>
+      <label>ความหนาเส้น <input id="drawingLineWidth" type="number" min="1" max="10" step="0.5" value="2" /></label>
+    </section>
+
     <!-- Live Ortho Angle Lock Badge -->
     <div id="angleBadge" class="hidden pointer-events-none absolute z-30 px-3 py-1 rounded-full text-[11px] font-mono-num font-extrabold shadow-md" style="background: var(--sky-solid); color: #FFFFFF;">
       0.0° STRAIGHT
@@ -443,6 +461,7 @@
     </div>
 
     <div class="flex items-center gap-1 shrink-0">
+      <button id="drawingStyleBtn" title="ใส่ข้อความและปรับรูปแบบวัตถุที่เลือก" class="joy-btn w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold cursor-pointer" style="background: var(--sky-bg); color: var(--sky-ink); border:1.5px solid var(--border-joy);">Aa</button>
       <button id="undoBtn" title="ย้อนกลับเส้นล่าสุด" class="joy-btn w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold cursor-pointer" style="background: var(--sunny-bg); color: var(--sunny-ink); border: 1.5px solid #FCD34D;">↩</button>
       <button id="delSelectedBtn" title="ลบเส้นที่เลือก" class="joy-btn w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold cursor-pointer" style="background: var(--coral-bg); color: var(--coral-ink); border: 1.5px solid #FCA5A5;">🗑</button>
     </div>
@@ -1816,23 +1835,66 @@
           ctx.fillStyle = "#0369A1";
           ctx.font = "700 10px 'JetBrains Mono', monospace";
           ctx.fillText(`${diff >= 0 ? "+" : ""}${fmtPrice(diff)} (${pct}%)`, left + 6, top - 6);
+          if (d.label) drawAttachedLabel(d, plotW, plotH);
         } else if (d.type === "text") {
           const tx = timeToX(d.p1.time);
           const ty = priceToY(d.p1.price);
           const label = d.text || "Note";
-          ctx.font = "700 12px 'Inter', sans-serif";
+          const fontSize = Math.max(8, Math.min(36, Number(d.fontSize) || 12));
+          ctx.font = `700 ${fontSize}px 'Inter', sans-serif`;
           const tw = ctx.measureText(label).width;
-          ctx.fillStyle = "rgba(255,255,255,0.88)";
-          ctx.fillRect(tx - 5, ty - 14, tw + 10, 20);
+          ctx.fillStyle = hexToRgba(d.color || "#0EA5E9", .22);
+          ctx.fillRect(tx - 5, ty - fontSize - 4, tw + 10, fontSize + 8);
           ctx.strokeStyle = d.color || "#0EA5E9";
-          ctx.lineWidth = 1.2;
-          ctx.strokeRect(tx - 5, ty - 14, tw + 10, 20);
-          ctx.fillStyle = d.color || "#182234";
+          ctx.lineWidth = Number(d.width) || 1.2;
+          ctx.strokeRect(tx - 5, ty - fontSize - 4, tw + 10, fontSize + 8);
+          ctx.fillStyle = d.textColor || state.chartPalette?.text || "#FFFFFF";
           ctx.fillText(label, tx, ty);
         }
 
         ctx.restore();
       }
+    }
+
+    function hexToRgba(hex, alpha = 1) {
+      const m = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex || "");
+      return m ? `rgba(${parseInt(m[1],16)},${parseInt(m[2],16)},${parseInt(m[3],16)},${alpha})` : `rgba(41,98,255,${alpha})`;
+    }
+
+    function drawAttachedLabel(d, plotW, plotH) {
+      const text = String(d.label || "").trim();
+      if (!text) return;
+      const x1 = d.p1 ? timeToX(d.p1.time) : 12;
+      const y1 = d.p1 ? priceToY(d.p1.price) : 20;
+      const x2 = d.p2 ? timeToX(d.p2.time) : x1;
+      const y2 = d.p2 ? priceToY(d.p2.price) : y1;
+      const position = d.labelPosition || "above";
+      let x = (x1 + x2) / 2, y = (y1 + y2) / 2;
+      if (d.type === "hline") { x = 12; y = y1; }
+      if (d.type === "vline") { x = x1 + 8; y = 18; }
+      if (position === "above") y = Math.min(y1, y2) - 12;
+      if (position === "below") y = Math.max(y1, y2) + 18;
+      if (position === "left") { x = Math.min(x1, x2) - 8; y = (y1 + y2) / 2; }
+      if (position === "right") { x = Math.max(x1, x2) + 8; y = (y1 + y2) / 2; }
+      if (position === "center") { x = (x1 + x2) / 2; y = (y1 + y2) / 2; }
+
+      const size = Math.max(8, Math.min(36, Number(d.fontSize) || 12));
+      ctx.save();
+      ctx.font = `600 ${size}px 'Inter', sans-serif`;
+      const tw = ctx.measureText(text).width;
+      const w = tw + 12, h = size + 10;
+      x = Math.max(6, Math.min(plotW - w - 6, x));
+      y = Math.max(h, Math.min(plotH - 5, y));
+      ctx.fillStyle = hexToRgba(d.color || "#2962FF", .24);
+      ctx.strokeStyle = d.color || "#2962FF";
+      ctx.lineWidth = Math.max(1, Number(d.width) || 2);
+      ctx.beginPath();
+      ctx.roundRect(x - 6, y - h + 2, w, h, 5);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = d.textColor || "#FFFFFF";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(text, x, y - 5);
+      ctx.restore();
     }
 
     function drawCandlesAndFlowLayer(plotW, plotH, vis) {
@@ -2225,6 +2287,7 @@
           };
           state.drawingsBySymbol[state.symbol].push(item);
           state.selectedId = item.id;
+          syncDrawingStyleControls();
           selectTool("cursor");
           queueSave();
           toast(tool === "hline" ? "สร้างเส้นแนวนอนตรง 0° แล้ว" : "สร้างเส้นแนวตั้งตรง 90° แล้ว");
@@ -2243,6 +2306,7 @@
           };
           state.drawingsBySymbol[state.symbol].push(item);
           state.selectedId = item.id;
+          syncDrawingStyleControls();
           selectTool("cursor");
           queueSave();
           openTextEditor(item, x, y);
@@ -2268,6 +2332,7 @@
       const hit = pickDrawing(x, y);
       if (hit) {
         state.selectedId = hit.d.id;
+        syncDrawingStyleControls();
         state.dragHandle = hit.h;
         state.dragStartPt = { x, y };
         state.dragOrigObj = JSON.parse(JSON.stringify(hit.d));
@@ -2276,6 +2341,8 @@
       }
 
       state.selectedId = null;
+      syncDrawingStyleControls();
+      drawingStylePanel.classList.add("hidden");
       gestureMode = "pan2d";
       lastPt = { x, y };
     });
@@ -2377,6 +2444,7 @@
         state.selectedId = state.draftObj.id;
         state.draftObj = null;
         state.snapLabel = null;
+        syncDrawingStyleControls();
         selectTool("cursor");
         queueSave();
       } else if (gestureMode === "edit") {
@@ -2599,6 +2667,44 @@
 
     document.getElementById("delSelectedBtn").addEventListener("click", deleteSelected);
 
+    const drawingStylePanel = document.getElementById("drawingStylePanel");
+    function getSelectedDrawing() {
+      return (state.drawingsBySymbol[state.symbol] || []).find((item) => item.id === state.selectedId) || null;
+    }
+    function syncDrawingStyleControls() {
+      const d = getSelectedDrawing();
+      const fields = ["drawingLabelInput","drawingLabelPosition","drawingFontSize","drawingTextColor","drawingItemColor","drawingLineWidth"];
+      document.getElementById("drawingStyleHint").textContent = d ? `กำลังแก้ไข ${d.type}` : "เลือกเส้นหรือกล่องบนกราฟก่อน";
+      fields.forEach((id) => { document.getElementById(id).disabled = !d; });
+      if (!d) return;
+      document.getElementById("drawingLabelInput").value = d.type === "text" ? (d.text || "") : (d.label || "");
+      document.getElementById("drawingLabelPosition").value = d.labelPosition || "above";
+      document.getElementById("drawingFontSize").value = Math.max(8, Math.min(36, Number(d.fontSize) || 12));
+      document.getElementById("drawingTextColor").value = /^#[0-9a-f]{6}$/i.test(d.textColor || "") ? d.textColor : "#FFFFFF";
+      document.getElementById("drawingItemColor").value = /^#[0-9a-f]{6}$/i.test(d.color || "") ? d.color : "#2962FF";
+      document.getElementById("drawingLineWidth").value = Math.max(1, Math.min(10, Number(d.width) || 2));
+    }
+    function updateSelectedDrawingStyle(key, value) {
+      const d = getSelectedDrawing();
+      if (!d) return;
+      if (key === "label") d[d.type === "text" ? "text" : "label"] = value;
+      else d[key] = value;
+      syncDrawingStyleControls();
+      queueSave();
+    }
+    document.getElementById("drawingStyleBtn").addEventListener("click", () => {
+      if (!getSelectedDrawing()) { toast("เลือกเส้นหรือกล่องก่อนปรับรูปแบบ"); return; }
+      syncDrawingStyleControls();
+      drawingStylePanel.classList.toggle("hidden");
+    });
+    document.getElementById("closeDrawingStyle").addEventListener("click", () => drawingStylePanel.classList.add("hidden"));
+    document.getElementById("drawingLabelInput").addEventListener("input", (e) => updateSelectedDrawingStyle("label", e.target.value));
+    document.getElementById("drawingLabelPosition").addEventListener("change", (e) => updateSelectedDrawingStyle("labelPosition", e.target.value));
+    document.getElementById("drawingFontSize").addEventListener("input", (e) => updateSelectedDrawingStyle("fontSize", Math.max(8, Math.min(36, Number(e.target.value) || 12))));
+    document.getElementById("drawingTextColor").addEventListener("input", (e) => updateSelectedDrawingStyle("textColor", e.target.value));
+    document.getElementById("drawingItemColor").addEventListener("input", (e) => updateSelectedDrawingStyle("color", e.target.value));
+    document.getElementById("drawingLineWidth").addEventListener("input", (e) => updateSelectedDrawingStyle("width", Math.max(1, Math.min(10, Number(e.target.value) || 1))));
+
     document.getElementById("undoBtn").addEventListener("click", () => {
       const arr = state.drawingsBySymbol[state.symbol] || [];
       if (arr.length) {
@@ -2613,8 +2719,17 @@
 
     document.querySelectorAll(".sym-btn").forEach((b) => {
       b.addEventListener("click", async () => {
+        if (state.symbol === b.dataset.symbol) return;
         state.symbol = b.dataset.symbol;
         state.selectedId = null;
+        state.priceZoom = 1.0;
+        state.pricePanOffset = 0;
+        state.rightOffsetBars = 8;
+        state.barSpacing = 14;
+        state.hoveredIdx = -1;
+        state.hoverPt = null;
+        syncDrawingStyleControls();
+        drawingStylePanel.classList.add("hidden");
         syncSymbolUI();
         queueSave();
         await fetchMarketCandles();
