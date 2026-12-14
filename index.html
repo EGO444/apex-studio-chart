@@ -107,6 +107,9 @@
       border: 1px solid var(--border-joy);
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
     }
+    .chart-style-popover { width:252px; padding:12px; border:1px solid var(--border-joy); border-radius:10px; background:var(--bg-surface); color:var(--ink-main); box-shadow:0 12px 36px rgba(0,0,0,.38); }
+    .chart-style-popover label { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; color:var(--ink-sub); }
+    .chart-style-popover input[type="color"] { width:40px; height:26px; padding:2px; border:1px solid var(--border-joy); border-radius:5px; background:var(--bg-soft); cursor:pointer; }
 
     :root[data-theme="luxury"] body { background: var(--bg-canvas); }
     :root[data-theme="luxury"] .joy-btn { box-shadow: 0 2px 10px rgba(0,0,0,.24); }
@@ -193,14 +196,14 @@
 
       <!-- Market Pairs -->
       <div class="flex items-center gap-1 p-0.5 rounded-2xl shrink-0" style="background: var(--bg-soft); border: 1.5px solid var(--border-joy);">
-        <button data-symbol="BTCUSD" class="sym-btn joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer" style="background: var(--mint-solid); color: #FFFFFF;">
-          <span class="w-2 h-2 rounded-full bg-white"></span>BTCUSD
+        <button data-symbol="BTCUSD" title="Bitcoin / Tether spot, Binance" class="sym-btn joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer" style="background: var(--mint-solid); color: #FFFFFF;">
+          <span class="w-2 h-2 rounded-full bg-white"></span>BTCUSDT
         </button>
-        <button data-symbol="XAUUSD" class="sym-btn joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer" style="background: transparent; color: var(--ink-sub);">
-          <span class="w-2 h-2 rounded-full" style="background: var(--sunny-solid);"></span>XAUUSD
+        <button data-symbol="XAUUSD" title="Gold Futures (GC=F), ใช้แท่ง OHLC จริงจาก Yahoo Finance" class="sym-btn joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer" style="background: transparent; color: var(--ink-sub);">
+          <span class="w-2 h-2 rounded-full" style="background: var(--sunny-solid);"></span>GC=F
         </button>
-        <button data-symbol="US100" class="sym-btn joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer" style="background: transparent; color: var(--ink-sub);">
-          <span class="w-2 h-2 rounded-full" style="background: var(--lavender-solid);"></span>US100
+        <button data-symbol="US100" title="Nasdaq 100 index (^NDX), Yahoo Finance OHLC" class="sym-btn joy-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5 cursor-pointer" style="background: transparent; color: var(--ink-sub);">
+          <span class="w-2 h-2 rounded-full" style="background: var(--lavender-solid);"></span>^NDX
         </button>
       </div>
 
@@ -257,6 +260,8 @@
         <span>✨</span>
         <span class="hidden sm:inline">Layers</span>
       </button>
+
+      <button id="btnChartStyle" title="ตั้งค่าพื้นหลังและสีแท่งเทียน" class="joy-btn px-2 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 cursor-pointer" style="background: var(--bg-soft); color: var(--ink-main); border: 1.5px solid var(--border-joy);">สีกราฟ</button>
 
       <button id="btnAlerts" title="ตั้งแจ้งเตือนราคา" class="joy-btn px-2 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 relative cursor-pointer" style="background: var(--bg-soft); color: var(--ink-main); border: 1.5px solid var(--border-joy);">
         <span>🔔</span>
@@ -318,11 +323,23 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MAIN 120FPS CHART CANVAS                                              -->
+  <!-- MAIN INTERACTIVE CHART CANVAS                                        -->
   <!-- ===================================================================== -->
   <div id="chartWorkspace">
   <main id="chartWrap" class="relative flex-1 w-full h-full overflow-hidden">
     <canvas id="chartCanvas" class="block w-full h-full"></canvas>
+
+    <section id="chartStylePopover" class="chart-style-popover hidden absolute top-2 right-[84px] z-40 text-xs" aria-label="ตั้งค่าสีกราฟ">
+      <div class="flex items-center justify-between mb-1 pb-2" style="border-bottom:1px solid var(--border-joy)">
+        <strong>รูปแบบกราฟ</strong>
+        <button id="closeChartStyle" class="cursor-pointer px-1" aria-label="ปิด">✕</button>
+      </div>
+      <label>พื้นหลัง <input id="chartBgPicker" type="color" value="#131722" /></label>
+      <label>แท่งขาขึ้น <input id="chartBullPicker" type="color" value="#26A69A" /></label>
+      <label>แท่งขาลง <input id="chartBearPicker" type="color" value="#EF5350" /></label>
+      <label>เส้นกริด <input id="chartGridPicker" type="color" value="#2A2E39" /></label>
+      <button id="resetChartStyle" class="w-full mt-2 px-2 py-1.5 rounded-md cursor-pointer" style="background:var(--bg-soft);color:var(--ink-main)">คืนค่าสีตามธีม</button>
+    </section>
 
     <!-- Live Ortho Angle Lock Badge -->
     <div id="angleBadge" class="hidden pointer-events-none absolute z-30 px-3 py-1 rounded-full text-[11px] font-mono-num font-extrabold shadow-md" style="background: var(--sky-solid); color: #FFFFFF;">
@@ -542,18 +559,8 @@
       <div id="cloudSetupMsg" class="p-2 rounded-xl text-[11px] font-medium" style="background:var(--sky-bg);color:var(--sky-ink)">สมัครหรือเข้าสู่ระบบด้วยอีเมลเดียวกันบนทุกอุปกรณ์</div>
     </div>
 
-    <!-- TAB 3: BACKUP & CROSS-DEVICE SYNC CODE -->
+    <!-- TAB 3: BACKUP -->
     <div id="syncPanelBackup" class="hidden space-y-2.5">
-      <div class="p-2.5 rounded-2xl space-y-1.5" style="background: var(--lavender-bg); color: var(--lavender-ink);">
-        <div class="font-bold text-[11px]">รหัสย้ายข้อมูลข้ามอุปกรณ์ (Sync Code)</div>
-        <div class="text-[10px]">ใช้ก๊อปปี้เส้นวาด/แจ้งเตือนทั้งหมดไปวางอีกเครื่องได้ทันทีโดยไม่ต้องต่อ Cloud</div>
-        <div class="flex gap-1.5">
-          <button id="copySyncCodeBtn" class="joy-btn flex-1 py-1.5 rounded-xl font-bold bg-white cursor-pointer text-[11px]">📋 คัดลอกรหัส</button>
-          <button id="pasteSyncCodeBtn" class="joy-btn flex-1 py-1.5 rounded-xl font-bold text-white cursor-pointer text-[11px]" style="background: var(--lavender-solid);">📥 นำเข้ารหัส</button>
-        </div>
-        <textarea id="syncCodeBox" rows="2" placeholder="วาง Sync Code ที่นี่เพื่อโหลดข้อมูล..." class="w-full p-2 rounded-xl outline-none text-[10px] bg-white/90 text-slate-800"></textarea>
-      </div>
-
       <div class="grid grid-cols-2 gap-1.5 pt-1" style="border-top: 1.5px solid var(--border-joy);">
         <button id="exportJsonBtn" class="joy-btn py-2 rounded-2xl font-bold cursor-pointer" style="background: var(--sky-bg); color: var(--sky-ink);">⬇ ส่งออก .JSON</button>
         <label class="joy-btn py-2 rounded-2xl font-bold text-center cursor-pointer" style="background: var(--mint-bg); color: var(--mint-ink);">
@@ -561,7 +568,7 @@
           <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
         </label>
         <button id="shotPngBtn" class="joy-btn py-2 rounded-2xl font-bold cursor-pointer" style="background: var(--sunny-bg); color: var(--sunny-ink);">📷 เซฟภาพ PNG</button>
-        <button id="wipeSymbolBtn" class="joy-btn py-2 rounded-2xl font-bold cursor-pointer" style="background: var(--coral-bg); color: var(--coral-ink);">ล้างเส้นคู่นี้</button>
+        <button id="wipeSymbolBtn" class="joy-btn py-2 rounded-2xl font-bold cursor-pointer" style="background: var(--coral-bg); color: var(--coral-ink);">ล้างเส้นวาดของกราฟนี้</button>
       </div>
     </div>
   </div>
@@ -617,8 +624,13 @@
     // ---------------------------------------------------------------------
     let cloudUser = null;
     let cloudUnsubscribe = null;
+    let cloudAttachUid = null;
+    let cloudAttachPromise = null;
+    let cloudWorkspaceReady = false;
+    let cloudWorkspaceUid = null;
     let authSubscription = null;
     let isApplyingRemote = false;
+    let workspaceOwnerEmail = "";
 
     const state = {
       profileEmail: "",
@@ -632,6 +644,7 @@
       pricePanOffset: 0,
       freePan2D: true,
       theme: "tradingview",
+      chartOverrides: null,
       magnet: false,
       orthoLock: false,
       shiftDown: false,
@@ -648,10 +661,12 @@
       snapLabel: null,
       snapPos: null,
       drawingsBySymbol: { BTCUSD: [], XAUUSD: [], US100: [] },
+      deletedDrawingsBySymbol: { BTCUSD: [], XAUUSD: [], US100: [] },
       alertsBySymbol: { BTCUSD: [], XAUUSD: [], US100: [] },
       alertHistory: [],
       offsets: { BTCUSD: 0, XAUUSD: 0, US100: 0 },
       marketClosed: false,
+      marketDataError: false,
       layers: {
         footprint: false,
         sessions: true,
@@ -681,6 +696,13 @@
         bullFill: read("--chart-bull-fill", "#DDF7EA"), bearFill: read("--chart-bear-fill", "#FFE2DF"),
         hoverTag: read("--chart-hover-tag", "#0EA5E9")
       };
+      if (state.chartOverrides) {
+        const custom = state.chartOverrides;
+        if (custom.background) { state.chartPalette.bg = custom.background; state.chartPalette.axisBg = custom.background; }
+        if (custom.bull) { state.chartPalette.bull = custom.bull; state.chartPalette.bullFill = custom.bull; }
+        if (custom.bear) { state.chartPalette.bear = custom.bear; state.chartPalette.bearFill = custom.bear; }
+        if (custom.grid) state.chartPalette.grid = custom.grid;
+      }
     }
 
     async function initCloudFromSavedConfig() {
@@ -688,36 +710,50 @@
       const { data, error } = await supabase.auth.getSession();
       if (error) throw error;
       cloudUser = data.session?.user || null;
+      cloudWorkspaceReady = false;
+      cloudWorkspaceUid = cloudUser?.id || null;
       if (authSubscription) authSubscription.unsubscribe();
       const result = supabase.auth.onAuthStateChange((event, session) => {
         cloudUser = session?.user || null;
+        const nextUid = cloudUser?.id || null;
+        if (nextUid !== cloudWorkspaceUid) cloudWorkspaceReady = false;
+        cloudWorkspaceUid = nextUid;
         if (cloudUser) {
           state.profileEmail = cloudUser.email || "";
-          setTimeout(() => attachCloudRealtimeListener(cloudUser.id), 0);
         } else {
           if (cloudUnsubscribe) { supabase.removeChannel(cloudUnsubscribe); cloudUnsubscribe = null; }
+          cloudAttachUid = null;
+          cloudAttachPromise = null;
+          cloudWorkspaceReady = false;
           state.profileEmail = "";
+          if (event === "SIGNED_OUT" && workspaceOwnerEmail) clearWorkspaceForNewOwner();
         }
         syncAuthUI();
       });
       authSubscription = result.data.subscription;
-      if (cloudUser) {
-        state.profileEmail = cloudUser.email || "";
-        attachCloudRealtimeListener(cloudUser.id);
-      }
+      if (cloudUser) state.profileEmail = cloudUser.email || "";
       syncAuthUI();
       return true;
     }
 
     async function mergeRemoteWorkspace(remote) {
       if (!remote) return;
+      const previousSavedAt = state.lastSavedAt || 0;
       const local = buildWorkspaceSnapshot();
-      await saveRecoverySnapshot({ ...local, recoveredAt: Date.now(), recoveryReason: "before-cloud-merge" });
+      local.savedAt = previousSavedAt;
+      state.lastSavedAt = previousSavedAt;
       const merged = mergeWorkspaceSnapshots(local, remote);
+      const comparable = (value) => {
+        if (Array.isArray(value)) return `[${value.map(comparable).join(",")}]`;
+        if (value && typeof value === "object") return `{${Object.keys(value).filter((key) => key !== "savedAt" && key !== "version").sort().map((key) => `${JSON.stringify(key)}:${comparable(value[key])}`).join(",")}}`;
+        return JSON.stringify(value);
+      };
+      if (comparable(local) === comparable(merged)) return;
+      await saveRecoverySnapshot({ ...local, recoveredAt: Date.now(), recoveryReason: "before-cloud-merge" });
       isApplyingRemote = true;
-      applyWorkspaceSnapshot(merged);
-      await saveLocalOnly(merged);
-      isApplyingRemote = false;
+      try { applyWorkspaceSnapshot(merged); }
+      finally { isApplyingRemote = false; }
+      await saveLocalOnly(merged, getScopedStorageKey());
       await persistNow();
       const dot = document.getElementById("saveStatusDot");
       if (dot) dot.style.background = "var(--mint-solid)";
@@ -726,20 +762,26 @@
 
     async function attachCloudRealtimeListener(uid) {
       if (!uid) return;
+      if (cloudAttachUid === uid && cloudAttachPromise) return cloudAttachPromise;
       if (cloudUnsubscribe) supabase.removeChannel(cloudUnsubscribe);
-      const { data, error } = await supabase.from("apex_user_workspaces").select("payload,updated_at").eq("user_id", uid).maybeSingle();
-      if (!error && data?.payload) {
-        const remote = typeof data.payload === "string" ? JSON.parse(data.payload) : data.payload;
-        if ((remote.savedAt || 0) > (state.lastSavedAt || 0)) await mergeRemoteWorkspace(remote);
-      } else if (!error) {
-        await persistNow();
-      }
-      cloudUnsubscribe = supabase.channel(`workspace-${uid}`)
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "apex_user_workspaces", filter: `user_id=eq.${uid}` }, async (event) => {
-          const remote = event.new?.payload;
-          if (remote && (remote.savedAt || 0) > (state.lastSavedAt || 0)) await mergeRemoteWorkspace(remote);
-        })
-        .subscribe();
+      cloudAttachUid = uid;
+      cloudAttachPromise = (async () => {
+        const { data, error } = await supabase.from("apex_user_workspaces").select("payload,updated_at").eq("user_id", uid).maybeSingle();
+        if (error) throw error;
+        cloudWorkspaceReady = true;
+        if (data?.payload) {
+          const remote = typeof data.payload === "string" ? JSON.parse(data.payload) : data.payload;
+          await mergeRemoteWorkspace(remote);
+        } else await persistNow();
+        cloudUnsubscribe = supabase.channel(`workspace-${uid}`)
+          .on("postgres_changes", { event: "*", schema: "public", table: "apex_user_workspaces", filter: `user_id=eq.${uid}` }, async (event) => {
+            const remote = event.new?.payload;
+            if (remote) await mergeRemoteWorkspace(remote);
+          })
+          .subscribe();
+      })();
+      try { await cloudAttachPromise; }
+      catch (err) { cloudAttachUid = null; cloudAttachPromise = null; throw err; }
     }
 
     function openRealIDB() {
@@ -762,12 +804,16 @@
     }
 
     function mergeWorkspaceSnapshots(local, remote) {
-      const merged = { ...local, ...remote };
+      const remoteWins = (remote.savedAt || 0) > (local.savedAt || 0);
+      const merged = remoteWins ? { ...local, ...remote } : { ...remote, ...local };
       merged.drawingsBySymbol = { ...(local.drawingsBySymbol || {}), ...(remote.drawingsBySymbol || {}) };
       merged.alertsBySymbol = { ...(local.alertsBySymbol || {}), ...(remote.alertsBySymbol || {}) };
+      merged.deletedDrawingsBySymbol = { ...(local.deletedDrawingsBySymbol || {}), ...(remote.deletedDrawingsBySymbol || {}) };
       for (const sym of new Set([...Object.keys(local.drawingsBySymbol || {}), ...Object.keys(remote.drawingsBySymbol || {})])) {
         const items = [...(local.drawingsBySymbol?.[sym] || []), ...(remote.drawingsBySymbol?.[sym] || [])];
-        merged.drawingsBySymbol[sym] = [...new Map(items.map((item, i) => [item.id || `${sym}-local-${i}`, item])).values()];
+        const deleted = new Set([...(local.deletedDrawingsBySymbol?.[sym] || []), ...(remote.deletedDrawingsBySymbol?.[sym] || [])]);
+        merged.deletedDrawingsBySymbol[sym] = [...deleted];
+        merged.drawingsBySymbol[sym] = [...new Map(items.map((item, i) => [item.id || `${sym}-local-${i}`, item])).values()].filter((item) => !deleted.has(item.id));
       }
       for (const sym of new Set([...Object.keys(local.alertsBySymbol || {}), ...Object.keys(remote.alertsBySymbol || {})])) {
         const items = [...(local.alertsBySymbol?.[sym] || []), ...(remote.alertsBySymbol?.[sym] || [])];
@@ -783,12 +829,13 @@
       const now = Date.now();
       state.lastSavedAt = now;
       return {
-        version: 4,
+        version: 5,
         savedAt: now,
         profileEmail: state.profileEmail || "",
         symbol: state.symbol,
         timeframe: state.timeframe,
         drawingsBySymbol: state.drawingsBySymbol,
+        deletedDrawingsBySymbol: state.deletedDrawingsBySymbol,
         alertsBySymbol: state.alertsBySymbol,
         alertHistory: state.alertHistory,
         offsets: state.offsets,
@@ -802,6 +849,7 @@
         rightOffsetBars: state.rightOffsetBars,
         barSpacing: state.barSpacing,
         theme: state.theme,
+        chartOverrides: state.chartOverrides,
         candleMode: state.layers.footprint ? "flow" : "normal"
       };
     }
@@ -816,47 +864,55 @@
       } catch (_) {}
     }
 
-    async function saveLocalOnly(snap) {
-      const key = getScopedStorageKey();
+    async function saveLocalOnly(snap, keyOverride = null) {
+      const key = keyOverride || getScopedStorageKey();
       const serialized = JSON.stringify(snap);
       lsSet(key, serialized);
-      lsSet(STORAGE_KEY, serialized);
       try {
         const db = await openRealIDB();
         const tx = db.transaction(IDB_STORE, "readwrite");
         tx.objectStore(IDB_STORE).put(snap, key);
-        tx.objectStore(IDB_STORE).put(snap, STORAGE_KEY);
       } catch (_) {}
     }
 
+    let persistenceQueue = Promise.resolve();
     async function persistNow() {
       if (isApplyingRemote) return;
       const snap = buildWorkspaceSnapshot();
-      await saveLocalOnly(snap);
+      const scopedKey = getScopedStorageKey();
+      const targetUserId = cloudUser?.id || null;
+      const canCloudWrite = Boolean(targetUserId && cloudWorkspaceReady && cloudWorkspaceUid === targetUserId);
+      const writeSnapshot = async () => {
+        await saveLocalOnly(snap, scopedKey);
+        let cloudSaveFailed = Boolean(targetUserId && !canCloudWrite);
 
-      if (cloudUser) {
-        try {
-          const { error } = await supabase.from("apex_user_workspaces").upsert({
-            user_id: cloudUser.id,
-            payload: snap,
-            updated_at: new Date(snap.savedAt).toISOString()
-          }, { onConflict: "user_id" });
-          if (error) throw error;
-        } catch (err) {
-          const dot = document.getElementById("saveStatusDot");
-          if (dot) dot.style.background = "var(--coral-solid)";
+        if (canCloudWrite) {
+          try {
+            const { error } = await supabase.from("apex_user_workspaces").upsert({
+              user_id: targetUserId,
+              payload: snap,
+              updated_at: new Date(snap.savedAt).toISOString()
+            }, { onConflict: "user_id" });
+            if (error) throw error;
+          } catch (err) {
+            cloudSaveFailed = true;
+            const dot = document.getElementById("saveStatusDot");
+            if (dot) dot.style.background = "var(--coral-solid)";
+          }
         }
-      }
 
-      const nowStr = new Date().toLocaleTimeString("th-TH", { hour12: false });
-      const el = document.getElementById("lastSavedText");
-      if (el) {
-        el.textContent = cloudUser
-          ? `ซิงค์ Supabase ล่าสุดเมื่อ ${nowStr}`
-          : `บันทึกในเครื่องล่าสุดเมื่อ ${nowStr}`;
-      }
-      const dot = document.getElementById("saveStatusDot");
-      if (dot) dot.style.background = "var(--mint-solid)";
+        const nowStr = new Date().toLocaleTimeString("th-TH", { hour12: false });
+        const el = document.getElementById("lastSavedText");
+        if (el) {
+          el.textContent = cloudSaveFailed
+            ? `ซิงค์ไม่สำเร็จ · ข้อมูลยังอยู่ในเครื่อง (${nowStr})`
+            : targetUserId ? `ซิงค์ Supabase ล่าสุดเมื่อ ${nowStr}` : `บันทึกในเครื่องล่าสุดเมื่อ ${nowStr}`;
+        }
+        const dot = document.getElementById("saveStatusDot");
+        if (dot) dot.style.background = cloudSaveFailed ? "var(--coral-solid)" : "var(--mint-solid)";
+      };
+      persistenceQueue = persistenceQueue.catch(() => {}).then(writeSnapshot);
+      return persistenceQueue;
     }
 
     let saveDebounce = null;
@@ -872,7 +928,7 @@
       const key = keyOverride || getScopedStorageKey();
       let loaded = null;
       try {
-        const raw = lsGet(key) || lsGet(STORAGE_KEY);
+        const raw = lsGet(key);
         if (raw) loaded = JSON.parse(raw);
       } catch (_) {}
 
@@ -889,15 +945,23 @@
         }
       } catch (_) {}
 
+      if (loaded?.profileEmail) {
+        const owner = String(loaded.profileEmail).trim().toLowerCase();
+        if (key === STORAGE_KEY && !state.profileEmail) loaded = null;
+        else if (key.startsWith(`${STORAGE_KEY}_`) && owner !== key.slice(`${STORAGE_KEY}_`.length).toLowerCase()) loaded = null;
+      }
+
       return loaded;
     }
 
     function applyWorkspaceSnapshot(saved) {
       if (!saved) return;
       if (saved.savedAt) state.lastSavedAt = saved.savedAt;
+      workspaceOwnerEmail = String(saved.profileEmail || "").trim().toLowerCase();
       if (saved.symbol) state.symbol = saved.symbol;
       if (saved.timeframe) state.timeframe = saved.timeframe;
       if (saved.drawingsBySymbol) state.drawingsBySymbol = saved.drawingsBySymbol;
+      if (saved.deletedDrawingsBySymbol) state.deletedDrawingsBySymbol = saved.deletedDrawingsBySymbol;
       if (saved.alertsBySymbol) state.alertsBySymbol = saved.alertsBySymbol;
       if (saved.alertHistory) state.alertHistory = saved.alertHistory;
       if (saved.offsets) state.offsets = saved.offsets;
@@ -910,8 +974,14 @@
       if (Number.isFinite(saved.rightOffsetBars)) state.rightOffsetBars = saved.rightOffsetBars;
       if (Number.isFinite(saved.barSpacing)) state.barSpacing = saved.barSpacing;
       if (["tradingview", "luxury", "daylight", "batman", "kitty", "naga"].includes(saved.theme)) state.theme = saved.theme === "luxury" ? "tradingview" : saved.theme;
+      if (Object.prototype.hasOwnProperty.call(saved, "chartOverrides")) {
+        const validHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+        const source = saved.chartOverrides && typeof saved.chartOverrides === "object" ? saved.chartOverrides : {};
+        state.chartOverrides = Object.fromEntries(["background", "bull", "bear", "grid"].filter((key) => validHex(source[key])).map((key) => [key, source[key]]));
+        if (!Object.keys(state.chartOverrides).length) state.chartOverrides = null;
+      }
       if (saved.layers) Object.assign(state.layers, saved.layers);
-      state.layers.footprint = saved.candleMode ? saved.candleMode === "flow" : false;
+      state.layers.footprint = saved.candleMode ? saved.candleMode === "flow" : (typeof saved.layers?.footprint === "boolean" ? saved.layers.footprint : state.layers.footprint);
       syncCandleModeUI();
       applyTheme(state.theme);
       syncFreePanUI();
@@ -927,6 +997,80 @@
       syncTfUI();
       syncOrthoUI();
       renderAlertsDrawer();
+    }
+
+    function hasWorkspaceContent() {
+      return Object.values(state.drawingsBySymbol || {}).some((list) => list?.length) || Object.values(state.alertsBySymbol || {}).some((list) => list?.length) || state.alertHistory.length > 0;
+    }
+
+    function clearWorkspaceForNewOwner() {
+      state.drawingsBySymbol = { BTCUSD:[], XAUUSD:[], US100:[] };
+      state.deletedDrawingsBySymbol = { BTCUSD:[], XAUUSD:[], US100:[] };
+      state.alertsBySymbol = { BTCUSD:[], XAUUSD:[], US100:[] };
+      state.alertHistory = [];
+      state.offsets = { BTCUSD:0, XAUUSD:0, US100:0 };
+      state.layers = { footprint:false, sessions:false, levels:false, fvg:false, ema:false, patterns:false };
+      state.chartOverrides = null;
+      state.theme = "tradingview";
+      state.activeColor = "#2962FF";
+      state.orthoLock = false;
+      state.magnet = false;
+      state.freePan2D = true;
+      state.priceZoom = 1;
+      state.pricePanOffset = 0;
+      state.rightOffsetBars = 8;
+      state.barSpacing = 14;
+      state.lastSavedAt = 0;
+      state.selectedId = null;
+      workspaceOwnerEmail = "";
+      ["optFootprint","optSessions","optLevels","optFvg","optEma","optPatterns"].forEach((id) => { const el=document.getElementById(id); if (el) el.checked=false; });
+      applyTheme(state.theme);
+      syncCandleModeUI();
+      syncFreePanUI();
+      syncOrthoUI();
+      renderAlertsDrawer();
+    }
+
+    function validateImportedWorkspace(input) {
+      if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Backup must be an object");
+      if (!input.drawingsBySymbol && !input.alertsBySymbol && !input.theme && !input.layers) throw new Error("Backup format not recognized");
+      const data = JSON.parse(JSON.stringify(input));
+      const symbols = ["BTCUSD","XAUUSD","US100"];
+      const drawingTypes = new Set(["trendline","hline","vline","rect","fib","long","short","ruler","text"]);
+      const validHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+      data.drawingsBySymbol ||= {};
+      data.alertsBySymbol ||= {};
+      data.deletedDrawingsBySymbol ||= {};
+      for (const sym of symbols) {
+        data.drawingsBySymbol[sym] = (Array.isArray(data.drawingsBySymbol[sym]) ? data.drawingsBySymbol[sym] : []).filter((d) => d && typeof d === "object" && typeof d.id === "string" && d.id.length < 100 && drawingTypes.has(d.type)).map((d) => ({...d, color:validHex(d.color) ? d.color : "#2962FF", text:typeof d.text === "string" ? d.text.slice(0,500) : d.text}));
+        data.alertsBySymbol[sym] = (Array.isArray(data.alertsBySymbol[sym]) ? data.alertsBySymbol[sym] : []).filter((a) => a && Number.isFinite(Number(a.price)) && Number(a.price) > 0).map((a) => ({id:typeof a.id === "string" ? a.id.slice(0,100) : genId(), price:Number(a.price), active:Boolean(a.active)}));
+        data.deletedDrawingsBySymbol[sym] = (Array.isArray(data.deletedDrawingsBySymbol[sym]) ? data.deletedDrawingsBySymbol[sym] : []).filter((id) => typeof id === "string" && id.length < 100).slice(-3000);
+      }
+      data.alertHistory = (Array.isArray(data.alertHistory) ? data.alertHistory : []).filter((entry) => typeof entry === "string").map((entry) => entry.slice(0,300)).slice(0,1000);
+      const allowedLayers = ["footprint","sessions","levels","fvg","ema","patterns"];
+      if (data.layers && typeof data.layers === "object") data.layers = Object.fromEntries(allowedLayers.filter((key) => typeof data.layers[key] === "boolean").map((key) => [key,data.layers[key]]));
+      else delete data.layers;
+      const customColors = data.chartOverrides && typeof data.chartOverrides === "object" ? data.chartOverrides : {};
+      data.chartOverrides = Object.fromEntries(["background","bull","bear","grid"].filter((key) => validHex(customColors[key])).map((key) => [key,customColors[key]]));
+      if (!Object.keys(data.chartOverrides).length) data.chartOverrides = null;
+      if (data.offsets && typeof data.offsets === "object") data.offsets = Object.fromEntries(symbols.filter((sym) => Number.isFinite(Number(data.offsets[sym]))).map((sym) => [sym,Number(data.offsets[sym])]));
+      else delete data.offsets;
+      if (!validHex(data.activeColor)) data.activeColor = "#2962FF";
+      data.profileEmail = state.profileEmail || "";
+      if (data.symbol && !symbols.includes(data.symbol)) data.symbol = "BTCUSD";
+      if (data.timeframe && !Object.prototype.hasOwnProperty.call(TF_SEC, data.timeframe)) data.timeframe = "15m";
+      return data;
+    }
+
+    async function restoreWorkspaceImport(input) {
+      const imported = validateImportedWorkspace(input);
+      imported.savedAt = Date.now();
+      const before = buildWorkspaceSnapshot();
+      await saveRecoverySnapshot({...before, recoveredAt:Date.now(), recoveryReason:"before-user-import"});
+      const merged = mergeWorkspaceSnapshots(before, imported);
+      applyWorkspaceSnapshot(merged);
+      await persistNow();
+      await fetchMarketCandles();
     }
 
     // ---------------------------------------------------------------------
@@ -1005,9 +1149,10 @@
 
     async function fetchBinanceLatest(tf) {
       const resp = await fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${tf}&limit=260`);
+      if (!resp.ok) throw new Error(`Binance HTTP ${resp.status}`);
       const rows = await resp.json();
-      if (!Array.isArray(rows)) throw new Error("Bad response");
-      return rows.map((k) => {
+      if (!Array.isArray(rows) || !rows.length) throw new Error("No Binance OHLC data");
+      const candles = rows.map((k) => {
         const totalVol = parseFloat(k[5]);
         const buyVol = parseFloat(k[9]);
         const sellVol = Math.max(0, totalVol - buyVol);
@@ -1021,7 +1166,39 @@
           buyVol,
           sellVol
         };
-      });
+      }).filter((c) => [c.time,c.open,c.high,c.low,c.close].every(Number.isFinite));
+      if (!candles.length) throw new Error("Invalid Binance OHLC data");
+      return candles;
+    }
+
+    async function fetchYahooRealCandles(symbol, tf) {
+      const interval = ({"1m":"1m","5m":"5m","15m":"15m","1h":"60m","4h":"60m","1d":"1d"})[tf] || "15m";
+      const range = ({"1m":"1d","5m":"5d","15m":"1mo","1h":"1mo","4h":"3mo","1d":"1y"})[tf] || "5d";
+      const target = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}`;
+      const response = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(target)}`, { cache:"no-store" });
+      if (!response.ok) throw new Error(`Market feed HTTP ${response.status}`);
+      const json = await response.json();
+      const result = json?.chart?.result?.[0];
+      if (!result?.timestamp?.length) throw new Error(json?.chart?.error?.description || "No historical OHLC data");
+      const quote = result.indicators?.quote?.[0];
+      if (!quote) throw new Error("Market feed returned no OHLC bars");
+      let candles = result.timestamp.map((time, i) => ({
+        time,
+        open: quote.open?.[i], high: quote.high?.[i], low: quote.low?.[i], close: quote.close?.[i], volume: quote.volume?.[i] || 0
+      })).filter((c) => [c.time,c.open,c.high,c.low,c.close].every(Number.isFinite));
+      if (tf === "4h") {
+        const bucketSec = 4 * 60 * 60;
+        const buckets = new Map();
+        for (const c of candles) {
+          const bucket = Math.floor(c.time / bucketSec) * bucketSec;
+          const prev = buckets.get(bucket);
+          if (!prev) buckets.set(bucket, { ...c, time:bucket });
+          else { prev.high = Math.max(prev.high,c.high); prev.low = Math.min(prev.low,c.low); prev.close = c.close; prev.volume += c.volume; }
+        }
+        candles = [...buckets.values()];
+      }
+      if (!candles.length) throw new Error("No valid market candles");
+      return candles;
     }
 
     async function fetchMarketCandles() {
@@ -1033,12 +1210,14 @@
       const offsetBox = document.getElementById("offsetBox");
       const offsetInput = document.getElementById("offsetInput");
       offsetInput.value = state.offsets[sym] || 0;
+      state.candles = [];
+      state.marketDataError = false;
 
       if (sym === "BTCUSD") {
         state.marketClosed = false;
         offsetBox.classList.add("hidden");
         offsetBox.classList.remove("flex");
-        tag.textContent = "BINANCE BTCUSDT · LIVE 3s POLL";
+        tag.textContent = "BINANCE BTCUSDT · REAL OHLC · 3s";
         tag.style.background = "var(--mint-bg)";
         tag.style.color = "var(--mint-ink)";
 
@@ -1050,98 +1229,61 @@
               const latest = await fetchBinanceLatest(tf);
               if (latest.length) {
                 state.candles = latest;
+                state.marketDataError = false;
                 evaluateAlerts(latest[latest.length - 1].close);
+                tag.textContent = "BINANCE BTCUSDT · REAL OHLC · 3s";
               }
-            } catch (_) {}
+            } catch (_) { tag.textContent = "BINANCE · FEED DELAYED · LAST REAL CANDLES"; }
           }, 3000);
-        } catch (_) {
-          tag.textContent = "BTCUSD · OFFLINE DEMO";
+        } catch (err) {
+          state.marketDataError = true;
+          tag.textContent = "BTCUSD · NO REAL DATA · OFFLINE";
           tag.style.background = "var(--sunny-bg)";
           tag.style.color = "var(--sunny-ink)";
-          buildSpotSeries(sym, tf, 96500);
+          console.warn("Binance OHLC unavailable", err);
+          pollTimer = setInterval(() => fetchMarketCandles(), 15000);
         }
       } else {
         offsetBox.classList.remove("hidden");
         offsetBox.classList.add("flex");
         const closed = isMarketClosed(sym);
         state.marketClosed = closed;
-        tag.textContent = closed ? `${sym} · MARKET CLOSED · INDICATIVE` : `${sym} · LIVE QUOTE / SYNTHETIC HISTORY`;
-        tag.style.background = closed ? "var(--coral-bg)" : "var(--sunny-bg)";
-        tag.style.color = closed ? "var(--coral-ink)" : "var(--sunny-ink)";
+        const feedSymbol = sym === "XAUUSD" ? "GC=F" : "^NDX";
+        const feedName = sym === "XAUUSD" ? "GOLD FUTURES GC=F" : "NASDAQ 100 ^NDX";
+        const setFeedLabel = (status) => {
+          tag.textContent = `${feedName} · REAL OHLC · ${status}`;
+          tag.style.background = closed ? "var(--bg-soft)" : "var(--mint-bg)";
+          tag.style.color = closed ? "var(--ink-sub)" : "var(--mint-ink)";
+        };
+        setFeedLabel(closed ? "MARKET CLOSED · LAST BARS" : "YAHOO DELAYED");
 
         const offset = Number(state.offsets[sym] || 0);
-        let spotPrice = sym === "XAUUSD" ? 2918.50 : 21465.00;
         try {
-          if (sym === "XAUUSD") {
-            const r = await fetch("https://api.gold-api.com/price/XAU");
-            const j = await r.json();
-            if (j?.price) spotPrice = parseFloat(j.price);
-          } else {
-            const r = await fetch("https://corsproxy.io/?https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?interval=15m&range=5d");
-            const j = await r.json();
-            const px = j?.chart?.result?.[0]?.meta?.regularMarketPrice;
-            if (px) spotPrice = parseFloat(px);
-          }
-        } catch (_) {}
+          state.candles = await fetchYahooRealCandles(feedSymbol, tf);
+          if (offset) state.candles = state.candles.map((c) => ({ ...c, open:c.open+offset, high:c.high+offset, low:c.low+offset, close:c.close+offset }));
+          evaluateAlerts(state.candles[state.candles.length - 1].close);
+        } catch (err) {
+          state.candles = [];
+          state.marketDataError = true;
+          setFeedLabel("NO REAL DATA · FEED UNAVAILABLE");
+          console.warn(`${feedName} OHLC unavailable`, err);
+          pollTimer = setInterval(() => fetchMarketCandles(), 30000);
+        }
 
-        buildSpotSeries(sym, tf, spotPrice + offset);
-
-        if (!closed && sym === "XAUUSD") {
+        if (!closed && !state.marketDataError) {
           pollTimer = setInterval(async () => {
             try {
-              const r = await fetch("https://api.gold-api.com/price/XAU");
-              const j = await r.json();
-              if (j?.price && state.candles.length) {
-                const p = parseFloat(j.price) + Number(state.offsets.XAUUSD || 0);
-                const last = state.candles[state.candles.length - 1];
-                last.close = p;
-                last.high = Math.max(last.high, p);
-                last.low = Math.min(last.low, p);
-                evaluateAlerts(p);
+              const latest = await fetchYahooRealCandles(feedSymbol, tf);
+              if (state.symbol === sym && latest.length) {
+                state.candles = offset ? latest.map((c) => ({ ...c, open:c.open+offset, high:c.high+offset, low:c.low+offset, close:c.close+offset })) : latest;
+                state.marketDataError = false;
+                evaluateAlerts(state.candles[state.candles.length - 1].close);
+                setFeedLabel("YAHOO DELAYED · UPDATED");
               }
-            } catch (_) {}
-          }, 4000);
-        } else if (!closed && sym === "US100") {
-          pollTimer = setInterval(async () => {
-            try {
-              const r = await fetch("https://corsproxy.io/?https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?interval=1m&range=1d");
-              const j = await r.json();
-              const px = j?.chart?.result?.[0]?.meta?.regularMarketPrice;
-              if (px && state.symbol === "US100" && state.candles.length) {
-                const p = parseFloat(px) + Number(state.offsets.US100 || 0);
-                const last = state.candles[state.candles.length - 1];
-                last.close = p;
-                last.high = Math.max(last.high, p);
-                last.low = Math.min(last.low, p);
-                evaluateAlerts(p);
-              }
-            } catch (_) {}
-          }, 15000);
+            } catch (_) { if (state.symbol === sym) setFeedLabel("FEED DELAYED · LAST REAL CANDLES"); }
+          }, 30000);
         }
       }
-    }
-
-    function buildSpotSeries(sym, tf, latestClose) {
-      const step = TF_SEC[tf] || 900;
-      const nowSec = Math.floor(Date.now() / 1000);
-      const aligned = nowSec - (nowSec % step);
-      const scale = sym === "BTCUSD" ? 70 : sym === "XAUUSD" ? 3.0 : 25;
-      const out = [];
-      let p = latestClose;
-
-      for (let i = 0; i < 220; i++) {
-        const t = aligned - i * step;
-        const move = (Math.sin(i * 0.42) * 0.5 + Math.cos(i * 1.07) * 0.5) * scale;
-        const close = p;
-        const open = close - move;
-        const high = Math.max(open, close) + Math.abs(Math.sin(i * 0.75)) * scale * 0.8;
-        const low = Math.min(open, close) - Math.abs(Math.cos(i * 0.65)) * scale * 0.8;
-        const buyVol = sym === "BTCUSD" ? +(85 + Math.abs(Math.sin(i)) * 165).toFixed(1) : 0;
-        const sellVol = sym === "BTCUSD" ? +(65 + Math.abs(Math.cos(i)) * 145).toFixed(1) : 0;
-        out.unshift({ time: t, open, high, low, close, volume: buyVol + sellVol, buyVol, sellVol });
-        p = open;
-      }
-      state.candles = out;
     }
 
     // ---------------------------------------------------------------------
@@ -1330,11 +1472,24 @@
       return d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", hour12: false });
     }
 
+    function marketDisplayName(sym) {
+      if (sym === "XAUUSD") return "GC=F GOLD FUTURES";
+      if (sym === "US100") return "NASDAQ 100 ^NDX";
+      if (sym === "BTCUSD") return "BTCUSDT";
+      return sym;
+    }
+
     // ---------------------------------------------------------------------
-    // 5. 120FPS CANVAS RENDERING
+    // 5. Canvas rendering: full refresh during interaction, low-rate idle refresh
     // ---------------------------------------------------------------------
+    let lastChartInteractionAt = 0;
+    function scheduleNextDraw() {
+      const active = Date.now() - lastChartInteractionAt < 1800;
+      setTimeout(() => requestAnimationFrame(drawLoop), active ? 0 : 84);
+    }
+
     function ensureCanvasSize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = chartWrap.clientWidth;
       const h = chartWrap.clientHeight;
       if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
@@ -1353,7 +1508,16 @@
       ctx.fillRect(0, 0, w, h);
 
       if (!vis.length) {
-        requestAnimationFrame(drawLoop);
+        if (state.marketDataError) {
+          ctx.fillStyle = state.chartPalette?.text || "#B2B5BE";
+          ctx.font = "600 14px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("ไม่มีข้อมูลแท่ง OHLC จริง", plotW * 0.5, plotH * 0.5 - 6);
+          ctx.font = "12px Inter, sans-serif";
+          ctx.fillText("รอเชื่อมต่อแหล่งข้อมูลตลาดแล้วลองใหม่อัตโนมัติ", plotW * 0.5, plotH * 0.5 + 18);
+          ctx.textAlign = "left";
+        }
+        scheduleNextDraw();
         return;
       }
 
@@ -1395,7 +1559,7 @@
       }
 
       syncReadouts(vis);
-      requestAnimationFrame(drawLoop);
+      scheduleNextDraw();
     }
 
     function drawGridAndSessions(plotW, plotH, minP, maxP, vis) {
@@ -1878,6 +2042,8 @@
     const pointers = new Map();
     let pinchDist0 = null;
     let pinchSpacing0 = 14;
+    let pinchHeight0 = 0;
+    let pinchZoom0 = 1;
     let gestureMode = null;
     let lastPt = null;
     let downPt = null;
@@ -1986,6 +2152,8 @@
         const pts = Array.from(pointers.values());
         pinchDist0 = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         pinchSpacing0 = state.barSpacing;
+        pinchHeight0 = Math.abs(pts[1].y - pts[0].y);
+        pinchZoom0 = state.priceZoom;
         gestureMode = "pinch";
         return;
       }
@@ -2081,6 +2249,7 @@
     });
 
     canvas.addEventListener("pointermove", (e) => {
+      lastChartInteractionAt = Date.now();
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
@@ -2094,7 +2263,7 @@
         const dNow = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         state.barSpacing = Math.max(4, Math.min(48, pinchSpacing0 * (dNow / pinchDist0)));
         const dyPinch = Math.abs(pts[1].y - pts[0].y);
-        state.priceZoom = Math.max(0.25, Math.min(6.0, 0.65 + dyPinch / 180));
+        if (pinchHeight0 > 8) state.priceZoom = Math.max(0.25, Math.min(6.0, pinchZoom0 * (dyPinch / pinchHeight0)));
         return;
       }
 
@@ -2182,6 +2351,7 @@
         state.snapLabel = null;
         queueSave();
       }
+      if (["scaleX","scaleY","pinch"].includes(gestureMode)) queueSave();
 
       if (gestureMode === "pan2d" && downPt && Math.hypot(x - downPt.x, y - downPt.y) >= 6) queueSave();
 
@@ -2201,6 +2371,7 @@
       if (pointers.size === 0) {
         gestureMode = null;
         pinchDist0 = null;
+        pinchHeight0 = 0;
         state.dragHandle = null;
         state.dragOrigObj = null;
         state.snapLabel = null;
@@ -2208,12 +2379,15 @@
     });
 
     canvas.addEventListener("wheel", (e) => {
+      lastChartInteractionAt = Date.now();
       e.preventDefault();
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         state.barSpacing = Math.max(4, Math.min(48, state.barSpacing * (e.deltaY < 0 ? 1.08 : 0.92)));
       } else {
-        state.rightOffsetBars -= e.deltaX / state.barSpacing;
+        const visible = getActiveCandles();
+        state.rightOffsetBars = Math.max(-20, Math.min(visible.length - 3, state.rightOffsetBars - e.deltaX / state.barSpacing));
       }
+      queueSave();
     }, { passive: false });
 
     window.addEventListener("keydown", (e) => {
@@ -2337,7 +2511,38 @@
 
     document.getElementById("themePicker").addEventListener("change", (e) => {
       applyTheme(e.target.value);
+      syncChartStyleControls();
       queueSave();
+    });
+
+    function syncChartStyleControls() {
+      const css = getComputedStyle(document.documentElement);
+      const custom = state.chartOverrides || {};
+      document.getElementById("chartBgPicker").value = custom.background || css.getPropertyValue("--chart-bg").trim() || "#131722";
+      document.getElementById("chartBullPicker").value = custom.bull || css.getPropertyValue("--chart-bull").trim() || "#26A69A";
+      document.getElementById("chartBearPicker").value = custom.bear || css.getPropertyValue("--chart-bear").trim() || "#EF5350";
+      const grid = custom.grid || "#2A2E39";
+      document.getElementById("chartGridPicker").value = /^#[0-9a-f]{6}$/i.test(grid) ? grid : "#2A2E39";
+    }
+    const chartStylePopover = document.getElementById("chartStylePopover");
+    document.getElementById("btnChartStyle").addEventListener("click", () => {
+      syncChartStyleControls();
+      chartStylePopover.classList.toggle("hidden");
+    });
+    document.getElementById("closeChartStyle").addEventListener("click", () => chartStylePopover.classList.add("hidden"));
+    [["chartBgPicker","background"],["chartBullPicker","bull"],["chartBearPicker","bear"],["chartGridPicker","grid"]].forEach(([id,key]) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        state.chartOverrides = { ...(state.chartOverrides || {}), [key]:e.target.value };
+        refreshChartPalette();
+        queueSave();
+      });
+    });
+    document.getElementById("resetChartStyle").addEventListener("click", () => {
+      state.chartOverrides = null;
+      refreshChartPalette();
+      syncChartStyleControls();
+      queueSave();
+      toast("คืนค่าสีกราฟตามธีมแล้ว");
     });
 
     document.getElementById("btnFreePan").addEventListener("click", () => {
@@ -2349,6 +2554,11 @@
 
     function deleteSelected() {
       if (!state.selectedId) return;
+      const selected = (state.drawingsBySymbol[state.symbol] || []).find((x) => x.id === state.selectedId);
+      if (selected) {
+        state.deletedDrawingsBySymbol[state.symbol] ||= [];
+        if (!state.deletedDrawingsBySymbol[state.symbol].includes(selected.id)) state.deletedDrawingsBySymbol[state.symbol].push(selected.id);
+      }
       state.drawingsBySymbol[state.symbol] = (state.drawingsBySymbol[state.symbol] || []).filter((x) => x.id !== state.selectedId);
       state.selectedId = null;
       queueSave();
@@ -2360,7 +2570,9 @@
     document.getElementById("undoBtn").addEventListener("click", () => {
       const arr = state.drawingsBySymbol[state.symbol] || [];
       if (arr.length) {
-        arr.pop();
+        const removed = arr.pop();
+        state.deletedDrawingsBySymbol[state.symbol] ||= [];
+        if (removed?.id && !state.deletedDrawingsBySymbol[state.symbol].includes(removed.id)) state.deletedDrawingsBySymbol[state.symbol].push(removed.id);
         state.selectedId = null;
         queueSave();
         toast("ย้อนกลับเส้นล่าสุดแล้ว");
@@ -2475,7 +2687,7 @@
         if (Math.abs(px - al.price) / (al.price || 1) < 0.00025) {
           al.active = false;
           changed = true;
-          const line = `${state.symbol} ถึง ${fmtPrice(al.price)} (${fmtTime(Math.floor(Date.now() / 1000))})`;
+          const line = `${marketDisplayName(state.symbol)} ถึง ${fmtPrice(al.price)} (${fmtTime(Math.floor(Date.now() / 1000))})`;
           state.alertHistory.unshift(line);
           toast(`🔔 แจ้งเตือน: ${line}`);
         }
@@ -2504,9 +2716,15 @@
               <span class="text-[10px] font-bold" style="color: ${a.active ? "var(--mint-ink)" : "var(--ink-muted)"};">${a.active ? "รอแตะ" : "ถึงแล้ว"}</span>
             </div>
           `).join("")
-        : `<div class="text-[11px]" style="color: var(--ink-muted);">ยังไม่มีการแจ้งเตือนใน ${state.symbol}</div>`;
+        : `<div class="text-[11px]" style="color: var(--ink-muted);">ยังไม่มีการแจ้งเตือนใน ${marketDisplayName(state.symbol)}</div>`;
 
-      document.getElementById("alertsLogBox").innerHTML = state.alertHistory.slice(0, 10).map((h) => `<div>• ${h}</div>`).join("");
+      const logBox = document.getElementById("alertsLogBox");
+      logBox.replaceChildren();
+      state.alertHistory.slice(0, 10).forEach((entry) => {
+        const row = document.createElement("div");
+        row.textContent = `• ${String(entry)}`;
+        logBox.appendChild(row);
+      });
     }
 
     document.getElementById("addAlertBtn").addEventListener("click", () => {
@@ -2687,6 +2905,8 @@
           document.getElementById("authPasswordInput").value = "";
           const saved = await loadLocalWorkspace(`${STORAGE_KEY}_${email}`);
           if (saved) applyWorkspaceSnapshot(saved);
+          else if (workspaceOwnerEmail && workspaceOwnerEmail !== email) clearWorkspaceForNewOwner();
+          else if (!workspaceOwnerEmail && hasWorkspaceContent() && !confirm("พบกราฟที่ยังไม่ได้ผูกบัญชีในอุปกรณ์นี้ ต้องการนำกราฟนี้เข้าไปในบัญชีหรือไม่? หากเป็นอุปกรณ์ใช้ร่วมกันให้กดยกเลิก")) clearWorkspaceForNewOwner();
           await attachCloudRealtimeListener(data.user.id);
           await persistNow();
           syncAuthUI();
@@ -2718,9 +2938,10 @@
 
     document.getElementById("authLogoutBtn").addEventListener("click", async () => {
       const { error } = await supabase.auth.signOut();
-      if (error) showAuthErr(error.message);
+      if (error) { showAuthErr(error.message); return; }
       state.profileEmail = "";
       lsRemove(LOCAL_SESSION_KEY);
+      clearWorkspaceForNewOwner();
       syncAuthUI();
       toast("ออกจากระบบแล้ว");
     });
@@ -2729,43 +2950,15 @@
       if (cloudUser) {
         const { data, error } = await supabase.from("apex_user_workspaces").select("payload").eq("user_id", cloudUser.id).maybeSingle();
         if (error) return toast("ซิงค์ไม่สำเร็จ: " + error.message);
+        cloudWorkspaceUid = cloudUser.id;
+        cloudWorkspaceReady = true;
         if (data?.payload) {
           const remote = typeof data.payload === "string" ? JSON.parse(data.payload) : data.payload;
-          if ((remote.savedAt || 0) > (state.lastSavedAt || 0)) await mergeRemoteWorkspace(remote);
+          await mergeRemoteWorkspace(remote);
           else await persistNow();
         } else await persistNow();
       }
       toast("ซิงค์ข้อมูลเรียบร้อยแล้ว");
-    });
-
-    // Cross-Device Sync Code (Base64 URL-Safe Snapshot)
-    document.getElementById("copySyncCodeBtn").addEventListener("click", async () => {
-      const snap = buildWorkspaceSnapshot();
-      const code = btoa(unescape(encodeURIComponent(JSON.stringify(snap))));
-      const box = document.getElementById("syncCodeBox");
-      box.value = code;
-      try {
-        await navigator.clipboard.writeText(code);
-      } catch (_) {
-        box.select();
-        document.execCommand("copy");
-      }
-      toast("คัดลอก Sync Code แล้ว นำไปวางอีกเครื่องได้เลย");
-    });
-
-    document.getElementById("pasteSyncCodeBtn").addEventListener("click", async () => {
-      const raw = document.getElementById("syncCodeBox").value.trim();
-      if (!raw) return toast("กรุณาวาง Sync Code ก่อน");
-      try {
-        const jsonStr = decodeURIComponent(escape(atob(raw)));
-        const data = JSON.parse(jsonStr);
-        applyWorkspaceSnapshot(data);
-        await persistNow();
-        await fetchMarketCandles();
-        toast("นำเข้าข้อมูลจาก Sync Code สำเร็จ!");
-      } catch (_) {
-        toast("Sync Code ไม่ถูกต้อง");
-      }
     });
 
     // JSON Export / Import / PNG / Wipe
@@ -2786,10 +2979,8 @@
       try {
         const text = await file.text();
         const data = JSON.parse(text);
-        applyWorkspaceSnapshot(data);
-        await persistNow();
-        await fetchMarketCandles();
-        toast("นำเข้าข้อมูลจากไฟล์สำรองเรียบร้อย");
+        await restoreWorkspaceImport(data);
+        toast("นำเข้าข้อมูลแล้ว พร้อมเก็บข้อมูลเดิมไว้ครบ");
       } catch (_) {
         toast("ไฟล์สำรองไม่ถูกต้อง");
       }
@@ -2805,11 +2996,16 @@
     });
 
     document.getElementById("wipeSymbolBtn").addEventListener("click", () => {
+      if (!confirm(`ลบเส้นวาดทั้งหมดของ ${marketDisplayName(state.symbol)} หรือไม่?`)) return;
+      state.deletedDrawingsBySymbol[state.symbol] ||= [];
+      state.drawingsBySymbol[state.symbol].forEach((drawing) => {
+        if (drawing.id && !state.deletedDrawingsBySymbol[state.symbol].includes(drawing.id)) state.deletedDrawingsBySymbol[state.symbol].push(drawing.id);
+      });
       state.drawingsBySymbol[state.symbol] = [];
       state.selectedId = null;
       queueSave();
       hideDrawers();
-      toast(`ล้างเส้นวาดทั้งหมดของ ${state.symbol} แล้ว`);
+      toast(`ล้างเส้นวาดทั้งหมดของ ${marketDisplayName(state.symbol)} แล้ว`);
     });
 
     // Live Clock
@@ -2823,13 +3019,17 @@
     window.onload = async () => {
       requestAnimationFrame(drawLoop);
 
-      // Restore the local workspace first, so Cloud merge never races and overwrites it.
+      // Resolve the account before choosing its local storage partition.
+      try { await initCloudFromSavedConfig(); } catch (err) { console.warn("Supabase auth unavailable", err); }
+      if (!cloudUser) state.profileEmail = "";
       const saved = await loadLocalWorkspace();
       if (saved) applyWorkspaceSnapshot(saved);
 
-      // Connect to Supabase Auth only after local recovery is loaded.
-      try { await initCloudFromSavedConfig(); } catch (err) { console.warn("Supabase auth unavailable", err); }
-      if (!cloudUser) state.profileEmail = "";
+      // Hydrate from Cloud before the first save, preventing startup from overwriting newer data.
+      if (cloudUser) {
+        try { await attachCloudRealtimeListener(cloudUser.id); }
+        catch (err) { console.warn("Cloud workspace unavailable", err); }
+      }
 
       syncSymbolUI();
       syncTfUI();
