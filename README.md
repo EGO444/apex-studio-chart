@@ -1,6 +1,6 @@
 # APEX Studio
 
-Public charting app with Thai interface, drawing tools, multi-theme display, local backup, Supabase email login and per-user cloud workspace sync.
+Public charting app with a Thai interface, custom drawing tools, live market OHLC, color controls, email login, local backups, and per-user Supabase sync.
 
 ## Site deployment
 
@@ -10,10 +10,15 @@ GitHub Actions deploys the root folder to GitHub Pages on each push to `main`. I
 
 The app connects to the APEX Studio Supabase project using its browser-safe publishable key. Workspace rows are protected by Row Level Security and each signed-in user can read/write only their own row. Email confirmation and password reset need the published site URL allowed in Supabase Auth URL Configuration.
 
-## Market data note
+## Real market data
 
-BTCUSD is mapped to Binance BTCUSDT. XAUUSD and US100 do not currently have licensed historical candle feeds in this static prototype; those charts may use indicative quotes and generated historical candles. Do not treat those as verified live market history.
+- **BTCUSDT:** Binance OHLC candles; the app refreshes the recent candle history every few seconds.
+- **GC=F:** real Gold Futures OHLC from Yahoo Finance (delayed). This is futures data, not XAU/USD spot.
+- **^NDX:** real Nasdaq 100 index OHLC from Yahoo Finance (delayed); it is not a US100 CFD or futures contract.
+- **4h candles** for Yahoo instruments are aggregated from real 60-minute bars.
+- If an OHLC feed is unavailable, the chart shows no candles and retries. It does not generate substitute prices. Yahoo’s browser feed uses a public CORS proxy and may be delayed, throttled, or unavailable.
 
+Chart background, bullish/bearish candle colors, and grid color are customizable and stored with the workspace. JSON backups remain available for manual recovery.
 
 ## Google account picker
 
