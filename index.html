@@ -76,9 +76,7 @@
       touch-action: none;
     }
 
-    .font-display {
-      font-family: 'Fredoka', 'Inter', sans-serif;
-    }
+    .font-display { font-family: 'Inter', sans-serif; }
 
     .font-mono-num {
       font-family: 'JetBrains Mono', monospace;
@@ -113,6 +111,46 @@
     :root[data-theme="luxury"] header, :root[data-theme="luxury"] #subBar, :root[data-theme="luxury"] #toolDock { background-color: var(--bg-surface) !important; }
     :root[data-theme="luxury"] select, :root[data-theme="luxury"] option { background: var(--bg-surface); color: var(--ink-main); }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+    /* TradingView-inspired workstation: familiar chart layout, original APEX tools retained. */
+    :root[data-theme="luxury"] { --bg-canvas:#0e1013; --bg-surface:#15181d; --bg-soft:#1c2026; --border-joy:#2b3038; --border-strong:#444b55; --ink-main:#e7e9ec; --ink-sub:#a8afb9; --ink-muted:#707985; --chart-bg:#0e1013; --chart-grid:rgba(164,174,190,.09); --chart-axis-bg:#15181d; --chart-axis-line:#2b3038; --chart-text:#a8afb9; --chart-crosshair:rgba(214,185,112,.55); --chart-price-tag:#b89443; }
+    #topBar { min-height:52px; padding:6px 12px !important; border-bottom:1px solid var(--border-joy) !important; }
+    #topBar > div:first-child { gap:8px; }
+    #topBar .rounded-full { border-radius:7px !important; }
+    #subBar { min-height:36px; padding:5px 14px !important; background:var(--bg-surface) !important; border-bottom:1px solid var(--border-joy) !important; }
+    #chartWorkspace { display:flex; flex:1 1 0%; min-height:0; width:100%; overflow:hidden; }
+    #chartWrap { min-width:0; min-height:0; flex:1 1 auto; }
+    #bottomDock { width:58px; min-width:58px; flex:0 0 58px; height:100%; overflow-y:auto; overflow-x:hidden; padding:8px 6px !important; display:flex; flex-direction:column; justify-content:flex-start; gap:8px; border-top:0 !important; border-right:1px solid var(--border-joy); background:var(--bg-surface) !important; }
+    #bottomDock > div:first-child { width:100%; flex-direction:column; align-items:center; gap:5px; overflow:visible; }
+    #bottomDock > div:last-child { width:100%; display:flex; flex-direction:column; align-items:center; }
+    #bottomDock .tool-pill { width:42px; height:38px; padding:0 3px; justify-content:center; border-radius:8px !important; border:1px solid var(--border-joy) !important; background:var(--bg-soft) !important; color:var(--ink-sub) !important; }
+    #bottomDock .tool-pill span:last-child { display:none; }
+    #bottomDock .tool-pill[data-tool="cursor"] { background:#b89443 !important; color:#111 !important; }
+    #bottomDock .tool-pill[data-active="true"] { background:#b89443 !important; color:#111 !important; border-color:#d8bd75 !important; }
+    #bottomDock .tool-pill[data-tool="long"] { color:#63c995 !important; }
+    #bottomDock .tool-pill[data-tool="short"] { color:#e47f79 !important; }
+    #bottomDock .col-dot { width:13px; height:13px; }
+    #bottomDock > div:first-child > div { padding:5px !important; display:flex !important; flex-wrap:wrap; justify-content:center; }
+    #bottomDock #undoBtn, #bottomDock #delSelectedBtn { width:38px; height:34px; border-radius:8px !important; }
+    .joy-btn { border-radius:7px !important; box-shadow:none !important; }
+    :root[data-theme="luxury"] .joy-btn:hover { box-shadow:0 0 0 1px rgba(184,148,67,.28) !important; }
+    :root[data-theme="luxury"] #topBar button, :root[data-theme="luxury"] #topBar label { border-color:var(--border-joy) !important; }
+    :root[data-theme="luxury"] #topBar .sym-btn[style*="background: var(--mint-solid)"] { background:#242a22 !important; color:#8ec99f !important; }
+    :root[data-theme="luxury"] #btnSyncBackup { background:#b89443 !important; color:#111 !important; }
+    :root[data-theme="luxury"] #bottomDock .tool-pill[style] { border-color:var(--border-joy) !important; }
+    @media (max-width:640px) {
+      #topBar { min-height:46px; padding:4px 7px !important; }
+      #topBar > div:last-child { gap:3px; }
+      #subBar { min-height:32px; padding:4px 8px !important; }
+      #chartWorkspace { flex-direction:column; }
+      #chartWrap { order:0; }
+      #bottomDock { order:1; width:100%; min-width:0; height:54px; min-height:54px; flex:0 0 54px; flex-direction:row; overflow-y:hidden; overflow-x:auto; padding:5px 7px !important; border-right:0; border-top:1px solid var(--border-joy) !important; }
+      #bottomDock > div:first-child { width:auto; flex-direction:row; justify-content:flex-start; }
+      #bottomDock > div:last-child { width:auto; flex-direction:row; }
+      #bottomDock .tool-pill { width:38px; min-width:38px; height:36px; }
+      #bottomDock .tool-pill span:last-child { display:none; }
+      #bottomDock > div:first-child > div { min-width:92px; }
+    }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -270,6 +308,7 @@
   <!-- ===================================================================== -->
   <!-- MAIN 120FPS CHART CANVAS                                              -->
   <!-- ===================================================================== -->
+  <div id="chartWorkspace">
   <main id="chartWrap" class="relative flex-1 w-full h-full overflow-hidden">
     <canvas id="chartCanvas" class="block w-full h-full"></canvas>
 
@@ -306,7 +345,7 @@
   <!-- ===================================================================== -->
   <!-- BOTTOM DRAWING DOCK                                                   -->
   <!-- ===================================================================== -->
-  <footer id="bottomDock" class="w-full shrink-0 px-2.5 py-1.5 flex items-center justify-between gap-2 z-20" style="background: var(--bg-surface); border-top: 2px solid var(--border-joy);">
+  <aside id="bottomDock" aria-label="เครื่องมือกราฟ" class="shrink-0 z-20" style="background: var(--bg-surface);">
     <div class="flex items-center gap-1.5 dock-scroll no-scrollbar py-0.5">
       <button data-tool="cursor" title="เลือก / เลื่อนกราฟ" class="tool-pill joy-btn shrink-0 w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold cursor-pointer" style="background: var(--sky-solid); color: #FFFFFF;">✚</button>
 
@@ -353,7 +392,8 @@
       <button id="undoBtn" title="ย้อนกลับเส้นล่าสุด" class="joy-btn w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold cursor-pointer" style="background: var(--sunny-bg); color: var(--sunny-ink); border: 1.5px solid #FCD34D;">↩</button>
       <button id="delSelectedBtn" title="ลบเส้นที่เลือก" class="joy-btn w-9 h-9 rounded-2xl flex items-center justify-center text-sm font-bold cursor-pointer" style="background: var(--coral-bg); color: var(--coral-ink); border: 1.5px solid #FCA5A5;">🗑</button>
     </div>
-  </footer>
+  </aside>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- POPOVER DRAWERS                                                       -->
@@ -2185,6 +2225,7 @@
       state.activeTool = tool;
       document.querySelectorAll(".tool-pill").forEach((b) => {
         const isSel = b.dataset.tool === tool;
+        b.dataset.active = String(isSel);
         if (isSel) {
           b.style.background = "var(--sky-solid)";
           b.style.color = "#FFFFFF";
