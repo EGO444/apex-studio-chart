@@ -113,7 +113,7 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
     /* TradingView-inspired workstation: familiar chart layout, original APEX tools retained. */
-    :root[data-theme="luxury"] { --bg-canvas:#0e1013; --bg-surface:#15181d; --bg-soft:#1c2026; --border-joy:#2b3038; --border-strong:#444b55; --ink-main:#e7e9ec; --ink-sub:#a8afb9; --ink-muted:#707985; --chart-bg:#0e1013; --chart-grid:rgba(164,174,190,.09); --chart-axis-bg:#15181d; --chart-axis-line:#2b3038; --chart-text:#a8afb9; --chart-crosshair:rgba(214,185,112,.55); --chart-price-tag:#b89443; }
+    :root[data-theme="luxury"] { --bg-canvas:#090a0c; --bg-surface:#111215; --bg-soft:#191a1d; --border-joy:#2d2a22; --border-strong:#55482d; --ink-main:#eee9dc; --ink-sub:#b9b2a2; --ink-muted:#79766e; --mint-bg:#17231c; --mint-ink:#80c99a; --mint-solid:#369967; --coral-bg:#2b1919; --coral-ink:#e58b82; --coral-solid:#bd5149; --sky-bg:#252116; --sky-ink:#d8bd75; --sky-solid:#b89443; --sunny-bg:#302715; --sunny-ink:#ead18f; --sunny-solid:#c5a35d; --lavender-bg:#242116; --lavender-ink:#d8bd75; --lavender-solid:#b89443; --chart-bg:#090a0c; --chart-grid:rgba(196,166,96,.075); --chart-axis-bg:#111215; --chart-axis-line:#2d2a22; --chart-text:#b9b2a2; --chart-crosshair:rgba(218,187,110,.55); --chart-bull:#43b879; --chart-bear:#d75f59; --chart-bull-fill:#14251b; --chart-bear-fill:#30191a; --chart-price-tag:#b89443; --chart-hover-tag:#a9853a; }
     #topBar { min-height:52px; padding:6px 12px !important; border-bottom:1px solid var(--border-joy) !important; }
     #topBar > div:first-child { gap:8px; }
     #topBar .rounded-full { border-radius:7px !important; }
@@ -133,10 +133,17 @@
     #bottomDock > div:first-child > div { padding:5px !important; display:flex !important; flex-wrap:wrap; justify-content:center; }
     #bottomDock #undoBtn, #bottomDock #delSelectedBtn { width:38px; height:34px; border-radius:8px !important; }
     .joy-btn { border-radius:7px !important; box-shadow:none !important; }
-    :root[data-theme="luxury"] .joy-btn:hover { box-shadow:0 0 0 1px rgba(184,148,67,.28) !important; }
+    :root[data-theme="luxury"] .joy-btn:hover { box-shadow:0 0 0 1px rgba(197,163,93,.32) !important; }
     :root[data-theme="luxury"] #topBar button, :root[data-theme="luxury"] #topBar label { border-color:var(--border-joy) !important; }
-    :root[data-theme="luxury"] #topBar .sym-btn[style*="background: var(--mint-solid)"] { background:#242a22 !important; color:#8ec99f !important; }
-    :root[data-theme="luxury"] #btnSyncBackup { background:#b89443 !important; color:#111 !important; }
+    :root[data-theme="luxury"] #topBar > div:first-child > div:first-child { background:#1d1a13 !important; color:#e2c77e !important; border-color:#55482d !important; border-radius:7px !important; }
+    :root[data-theme="luxury"] #topBar .sym-btn[style*="background: var(--mint-solid)"] { background:#282318 !important; color:#e0c77e !important; }
+    :root[data-theme="luxury"] #topBar .tf-btn[style*="background: var(--sunny-bg)"] { background:#302715 !important; color:#ead18f !important; border-color:#756034 !important; }
+    :root[data-theme="luxury"] #btnSyncBackup { background:linear-gradient(135deg,#d4b875,#a7833e) !important; color:#17140d !important; border-color:#d4b875 !important; }
+    :root[data-theme="luxury"] #btnFreePan[aria-pressed="true"] { background:#292317 !important; color:#e2c77e !important; border-color:#756034 !important; }
+    :root[data-theme="luxury"] #feedTag { background:#17231c !important; color:#80c99a !important; border-radius:4px !important; }
+    :root[data-theme="luxury"] #bottomDock .tool-pill[data-tool="cursor"], :root[data-theme="luxury"] #bottomDock .tool-pill[data-active="true"] { background:linear-gradient(135deg,#d4b875,#a7833e) !important; color:#17140d !important; border-color:#d4b875 !important; }
+    :root[data-theme="luxury"] #bottomDock .tool-pill[data-tool="long"] { color:#80c99a !important; }
+    :root[data-theme="luxury"] #bottomDock .tool-pill[data-tool="short"] { color:#e58b82 !important; }
     :root[data-theme="luxury"] #bottomDock .tool-pill[style] { border-color:var(--border-joy) !important; }
     @media (max-width:640px) {
       #topBar { min-height:46px; padding:4px 7px !important; }
