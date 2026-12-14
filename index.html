@@ -167,6 +167,31 @@
       #bottomDock > div:first-child > div { min-width:92px; }
     }
 
+    /* Liquid glass chrome for menus and tool panels; keep the price canvas untouched. */
+    #topBar, #subBar, #bottomDock, #replayBar, .pop-card, .chart-style-popover {
+      background-color: color-mix(in srgb, var(--bg-surface) 78%, transparent) !important;
+      background-image: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.018)) !important;
+      border-color: color-mix(in srgb, var(--ink-sub) 24%, transparent) !important;
+      box-shadow: 0 10px 30px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.035) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(1.55);
+      backdrop-filter: blur(22px) saturate(1.55);
+    }
+    #topBar, #subBar, #bottomDock, #replayBar { position: relative; z-index: 20; }
+    #topBar button, #topBar label, #subBar button, #bottomDock .tool-pill {
+      -webkit-backdrop-filter: blur(12px) saturate(1.35);
+      backdrop-filter: blur(12px) saturate(1.35);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 3px 12px rgba(0,0,0,.12) !important;
+    }
+    #topBar button:hover, #subBar button:hover, #bottomDock .tool-pill:hover {
+      filter: brightness(1.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 5px 16px rgba(0,0,0,.2) !important;
+    }
+    @supports not ((backdrop-filter: blur(1px))) {
+      #topBar, #subBar, #bottomDock, #replayBar, .pop-card, .chart-style-popover {
+        background-color: var(--bg-surface) !important;
+      }
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -1175,8 +1200,11 @@
       const interval = ({"1m":"1m","5m":"5m","15m":"15m","1h":"60m","4h":"60m","1d":"1d"})[tf] || "15m";
       const range = ({"1m":"1d","5m":"5d","15m":"1mo","1h":"1mo","4h":"3mo","1d":"1y"})[tf] || "5d";
       const target = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}`;
-      const response = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(target)}`, { cache:"no-store" });
-      if (!response.ok) throw new Error(`Market feed HTTP ${response.status}`);
+      const response = await fetch(`https://proxy.cors.dev/${target}`, { cache:"no-store", credentials:"omit" });
+      if (!response.ok) {
+        const reason = response.headers.get("X-Cors-Error");
+        throw new Error(`Market feed HTTP ${response.status}${reason ? ` · ${reason}` : ""}`);
+      }
       const json = await response.json();
       const result = json?.chart?.result?.[0];
       if (!result?.timestamp?.length) throw new Error(json?.chart?.error?.description || "No historical OHLC data");
@@ -1212,6 +1240,10 @@
       offsetInput.value = state.offsets[sym] || 0;
       state.candles = [];
       state.marketDataError = false;
+      ["valO", "valH", "valL", "valC", "valDelta"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = "--";
+      });
 
       if (sym === "BTCUSD") {
         state.marketClosed = false;
