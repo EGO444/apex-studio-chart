@@ -2955,7 +2955,6 @@
         if (data?.payload) {
           const remote = typeof data.payload === "string" ? JSON.parse(data.payload) : data.payload;
           await mergeRemoteWorkspace(remote);
-          else await persistNow();
         } else await persistNow();
       }
       toast("ซิงค์ข้อมูลเรียบร้อยแล้ว");
